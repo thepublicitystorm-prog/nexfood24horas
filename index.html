@@ -331,6 +331,7 @@ input:checked+.slider:before{transform:translateX(20px);}
 .co-form-group label{display:block;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-soft);margin-bottom:0.35rem;}
 .co-form-group input,.co-form-group textarea,.co-form-group select{width:100%;padding:0.8rem 1rem;border-radius:10px;border:1.5px solid var(--border);background:var(--bg2);color:var(--text);font-family:var(--ff2);font-size:0.88rem;outline:none;transition:var(--tr);}
 .co-form-group input:focus,.co-form-group textarea:focus,.co-form-group select:focus{border-color:var(--red);}
+.co-form-group input.co-missing,.co-form-group select.co-missing,.co-form-group textarea.co-missing{border-color:#DC2626 !important;background:#FEF2F2;}
 .co-form-group textarea{resize:vertical;min-height:60px;}
 #ageCheckRow{display:none;align-items:flex-start;gap:0.6rem;background:#FFF7E0;border:1px solid #F0C040;border-radius:10px;padding:0.8rem;margin-bottom:1rem;font-size:0.78rem;color:#7a5a00;}
 [data-theme="dark"] #ageCheckRow{background:#2a2410;border-color:#5a4a10;color:#e0c060;}
@@ -749,7 +750,7 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
         <input type="checkbox" id="ageConfirm">
         <span>Confirmo que soy mayor de 18 años. Mi pedido incluye bebidas alcohólicas y/o tabaco.</span>
       </div>
-      <button class="btn-send-wa" onclick="sendOrderWhatsApp()"><i class="fab fa-whatsapp"></i> Enviar pedido por WhatsApp</button>
+      <button class="btn-send-wa" onclick="sendOrderWhatsApp()"><i class="fab fa-whatsapp"></i> Enviar por WhatsApp y generar tirilla</button>
     </div>
   </div>
 </div>
@@ -1911,56 +1912,69 @@ function generateOrderPDF(nombre,direccion,acceso,cp,telefono,pago,notas,items,s
   try{
     var jsPDFLib = window.jspdf ? window.jspdf.jsPDF : null;
     if(!jsPDFLib){ console.warn('jsPDF no disponible'); return false; }
-
-    var COLS = 46, ML = 5, PW = 80, LOGO = 30;
-    function lr(l, r){ return l + new Array(Math.max(1, COLS - l.length - r.length) + 1).join(' ') + r; }
-    function rep(ch){ return new Array(COLS + 1).join(ch); }
-
     var t = tk || ticketMadrid();
-    var L = [];
-    function add(txt, st, al, size){ L.push({t:txt||'', s:st||'n', a:al||'l', z:size||0}); }
-    var BASE = 7.1;                                   /* tamaño normal (pt) */
-    function fitPt(len){ return 69 / (Math.max(len,1) * 0.602 * 0.3528); } /* tamaño máximo que cabe en 69 mm */
+    /* ETA: hora de generacion + 75 minutos, hora de Madrid, con cambio de dia */
+    var hp = String(t.hora || '00:00').split(':');
+    var etaMin = (((parseInt(hp[0],10) || 0) * 60 + (parseInt(hp[1],10) || 0) + 75) % 1440 + 1440) % 1440;
+    var eta = ('0' + Math.floor(etaMin / 60)).slice(-2) + ':' + ('0' + (etaMin % 60)).slice(-2);
 
-    add('NF 24 HORAS','big','c');
-    add('Menú digital NEXFOOD','sm','c');
-    add('Entrega 24/7 · Madrid','sm','c');
-    add();
-    add(rep('='));
-    add(lr('TIRILLA Nº', t.num),'b');
-    add(lr('FECHA', t.fecha));
-    add(lr('HORA (Madrid)', t.hora));
-    add(rep('='));
-    add();
-    add('CLIENTE','b');
-    function campo(etq, val){
-      var ind = new Array(12 + 1).join(' ');
-      ticketWrap(val, COLS - 12).forEach(function(ln, i){
-        add((i === 0 ? (etq + new Array(Math.max(1, 12 - etq.length) + 1).join(' ')) : ind) + ln);
-      });
+    /* Plantilla oficial (Orden Maestra): logo, Menu Digital, franja negra
+       TIRILLA / FECHA / HORA, datos del cliente, pedido, subtotal / envio /
+       total, FORMA DE PAGO (franja negra), NOTAS IMPORTANTES (fondo gris),
+       HORA ESTIMADA DE ENTREGA, gracias. Sin marcos rojos/verdes (eran guias). */
+    var PW = 80, ML = 5, RW = PW - ML * 2;
+    var ops = [];
+    var y = 6;
+    function lh(size){ return size * 0.3528 * 1.25; }
+    function charsFor(size){ return Math.max(10, Math.floor(RW / (size * 0.3528 * 0.52))); }
+    function T(s, size, bold, align, color, yAbs, xAbs){
+      ops.push({k:'t', s:String(s == null ? '' : s), z:size, b:!!bold, a:align || 'l', c:(color == null ? 0 : color), x:(xAbs == null ? (align === 'c' ? PW / 2 : (align === 'r' ? PW - ML : ML)) : xAbs), y:(yAbs == null ? y : yAbs)});
+      if(yAbs == null) y += lh(size);
     }
-    campo('Nombre:', nombre);
-    campo('CP:', cp);
-    add();
-    add('Dirección:');
-    ticketWrap(direccion, Math.floor(COLS / 2) - 1).forEach(function(ln){
-      add(ln, 'b', 'l', Math.min(BASE * 2, fitPt(ln.length)));      /* 2 veces más grande */
-    });
-    add();
-    add('Piso, escalera y puerta:');
-    ticketWrap(acceso, Math.floor(COLS / 2) - 1).forEach(function(ln){
-      add(ln, 'b', 'l', Math.min(BASE * 2, fitPt(ln.length)));      /* 2 veces más grande */
-    });
-    add();
-    add('Teléfono:');
-    add(telefono, 'b', 'l', Math.min(BASE * 2, fitPt(telefono.length))); /* 2 veces más grande */
-    add();
-    add('PAGO','b');
-    add(String(pago).toUpperCase(), 'b', 'l', Math.min(BASE * 2.5, fitPt(String(pago).length))); /* 2,5 veces más grande */
-    add();
-    add(rep('-'));
-    add('PEDIDO','b');
+    function gap(h){ y += h; }
+    function bar(h, fill){
+      ops.push({k:'r', x:ML, y:y, w:RW, h:h, f:fill});
+      y += h;
+    }
+    function dash(){
+      var x = ML;
+      while(x < PW - ML){
+        var w = Math.min(2, PW - ML - x);
+        ops.push({k:'l', x1:x, y1:y, x2:x + w, y2:y});
+        x += 3.5;
+      }
+      y += 3;
+    }
+    function campo(etiqueta, valor, size){
+      T(etiqueta, 8, false, 'l', 100);
+      ticketWrap(String(valor == null ? '' : valor), charsFor(size)).forEach(function(ln){ T(ln, size, true); });
+      gap(1.5);
+    }
 
+    /* Logo y cabecera */
+    ops.push({k:'i', y:y, h:30});
+    y += 30 + 3;
+    T('Menu Digital', 12, true, 'c');
+    T('Entrega 24/7 · Madrid', 9, false, 'c');
+    gap(2);
+    /* Franja negra TIRILLA / FECHA / HORA */
+    var barY = y;
+    bar(17, 0);
+    T('TIRILLA Nº ' + t.num, 9, true, 'l', 255, barY + 5.5, ML + 3);
+    T('FECHA ' + t.fecha, 9, true, 'l', 255, barY + 10.5, ML + 3);
+    T('HORA (Madrid) ' + t.hora, 9, true, 'l', 255, barY + 15.5, ML + 3);
+    gap(3);
+    /* Datos del cliente */
+    campo('Nombre del Cliente:', nombre, 11);
+    campo('Teléfono:', telefono, 11);
+    campo('Dirección:', direccion, 11);
+    campo('Código Postal:', cp, 11);
+    campo('Piso, escalera y puerta:', acceso, 11);
+    gap(2);
+    dash();
+    gap(2);
+    /* Pedido */
+    T('Pedido:', 10, true);
     var order = (typeof CATEGORIES !== 'undefined') ? CATEGORIES.map(function(c){ return c.cat; }) : [];
     var groups = {}, seen = [];
     items.forEach(function(it){
@@ -1972,58 +1986,72 @@ function generateOrderPDF(nombre,direccion,acceso,cp,telefono,pago,notas,items,s
       return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
     });
     cats.forEach(function(cat){
-      add();
-      add('[ ' + String(cat).replace('GUARNICION','GUARNICIÓN') + ' ]','b');
+      gap(1.5);
+      T('[ ' + String(cat).replace('GUARNICION','GUARNICIÓN') + ' ]', 9, true);
       groups[cat].forEach(function(it){
         var price = ticketEur(it.total);
-        var lines = ticketWrap(it.qty + 'x ' + it.nombre, COLS - price.length - 1);
-        add(lr(lines[0], price));
-        for(var i = 1; i < lines.length; i++) add('   ' + lines[i]);
+        var lines = ticketWrap(it.qty + 'x ' + it.nombre, charsFor(9) - price.length - 1);
+        lines.forEach(function(ln, i){
+          T((i === 0 ? ln : '   ' + ln), 9, false);
+          if(i === 0) ops.push({k:'t', s:price, z:9, b:false, a:'r', c:0, x:PW - ML, y:y - lh(9)});
+        });
       });
     });
-
-    add();
-    add(rep('-'));
-    add(lr('Subtotal', ticketEur(sub)));
-    add(lr('Domicilio', dom == null ? 'a confirmar' : ticketEur(dom)));
-    add(rep('-'));
-    add(lr('TOTAL', ticketEur(total)),'b');
-    if(dom == null) add('Mas envio a confirmar','b');
-    add(rep('='));
-    if(notas){
-      add();
-      ticketWrap('Notas: ' + notas, COLS).forEach(function(ln){ add(ln,'sm'); });
-    }
-    add();
-    add('¡Gracias por tu pedido!','b','c');
-    add('Pide más en tu menú digital NF 24 HORAS','sm','c');
-
-    var LH = {big:6.2, b:3.6, n:3.6, sm:3.3};
-    var H = 6 + LOGO + 3;
-    function lineH(l){ return l.z ? l.z * 0.3528 * 1.2 : LH[l.s]; }
-    L.forEach(function(l){ H += lineH(l); });
-    H += 8;
+    gap(2);
+    dash();
+    gap(2);
+    /* Totales */
+    T('Subtotal', 9, false);
+    ops.push({k:'t', s:ticketEur(sub), z:9, b:false, a:'r', c:0, x:PW - ML, y:y - lh(9)});
+    T('Costo de Envío', 9, false);
+    ops.push({k:'t', s:(dom == null ? 'a confirmar' : ticketEur(dom)), z:9, b:false, a:'r', c:0, x:PW - ML, y:y - lh(9)});
+    T('TOTAL', 13, true);
+    ops.push({k:'t', s:ticketEur(total), z:13, b:true, a:'r', c:0, x:PW - ML, y:y - lh(13)});
+    if(dom == null) T('Mas envio a confirmar', 9, true, 'c');
+    gap(3);
+    /* Forma de pago (franja negra) */
+    T('FORMA DE PAGO', 10, true, 'c');
+    var pagoY = y;
+    bar(12, 0);
+    T(String(pago).toUpperCase(), 14, true, 'c', 255, pagoY + 8.5);
+    gap(3);
+    /* Notas importantes (fondo gris) */
+    T('NOTAS IMPORTANTES', 9, true, 'c');
+    var notasLines = notas ? ticketWrap(notas, charsFor(9)) : [];
+    var notasH = 8 + Math.max(1, notasLines.length) * lh(9) + 4;
+    var notasY = y;
+    ops.push({k:'r', x:ML, y:notasY, w:RW, h:notasH, f:233});
+    y += 5;
+    notasLines.forEach(function(ln){ T(ln, 9, false); });
+    y = notasY + notasH;
+    gap(3);
+    dash();
+    gap(2);
+    /* Hora estimada y gracias */
+    T('HORA ESTIMADA DE ENTREGA', 9, true, 'c');
+    T(eta, 14, true, 'c');
+    gap(2);
+    T('¡Gracias por tu Pedido!', 10, true, 'c');
+    var H = y + 8;
 
     var doc = new jsPDFLib({unit:'mm', format:[PW, Math.max(H, 60)]});
-    var fontName = 'courier';
-    try{
-      doc.addFileToVFS('TicketMono.ttf', TICKET_FONT_REG);
-      doc.addFont('TicketMono.ttf', 'TicketMono', 'normal');
-      doc.addFileToVFS('TicketMono-Bold.ttf', TICKET_FONT_BOLD);
-      doc.addFont('TicketMono-Bold.ttf', 'TicketMono', 'bold');
-      fontName = 'TicketMono';
-    }catch(e){ console.warn('fuente tirilla, uso courier:', e); }
-    var y = 6;
-    try{ doc.addImage(TICKET_LOGO, 'PNG', (PW - LOGO) / 2, y, LOGO, LOGO); }catch(e){ console.warn('logo tirilla:', e); }
-    y += LOGO + 3;
-    L.forEach(function(l){
-      doc.setFont(fontName, (l.s === 'b' || l.s === 'big') ? 'bold' : 'normal');
-      doc.setFontSize(l.z ? l.z : (l.s === 'big' ? 13 : (l.s === 'sm' ? 6.2 : 7.1)));
-      var h = lineH(l);
-      y += h;
-      if(l.t){
-        if(l.a === 'c') doc.text(l.t, PW / 2, y - h * 0.25, {align:'center'});
-        else doc.text(l.t, ML, y - h * 0.25);
+    ops.forEach(function(o){
+      if(o.k === 't'){
+        doc.setFont('helvetica', o.b ? 'bold' : 'normal');
+        doc.setFontSize(o.z);
+        doc.setTextColor(o.c);
+        if(o.a === 'c') doc.text(o.s, o.x, o.y, {align:'center'});
+        else if(o.a === 'r') doc.text(o.s, o.x, o.y, {align:'right'});
+        else doc.text(o.s, o.x, o.y);
+      }else if(o.k === 'r'){
+        doc.setFillColor(o.f, o.f, o.f);
+        doc.rect(o.x, o.y, o.w, o.h, 'F');
+      }else if(o.k === 'l'){
+        doc.setDrawColor(0);
+        doc.setLineWidth(0.3);
+        doc.line(o.x1, o.y1, o.x2, o.y2);
+      }else if(o.k === 'i'){
+        try{ doc.addImage(TICKET_LOGO, 'PNG', (PW - 30) / 2, o.y, 30, 30); }catch(e){ console.warn('logo tirilla:', e); }
       }
     });
     doc.save(ticketFileName(t));
@@ -2041,8 +2069,30 @@ function sendOrderWhatsApp(){
   var pago = document.getElementById('coPago').value;
   var notas = document.getElementById('coNotas').value.trim();
 
-  if(!nombre || !direccion || !acceso || !cp || !telefono){
-    alert('Por favor completa nombre, direccion, piso, escalera y puerta, codigo postal y telefono.');
+  var camposFaltan = [];
+  var elsFaltan = [];
+  function revisarCampo(id, etiqueta, valor){
+    var el = document.getElementById(id);
+    if(el) el.classList.remove('co-missing');
+    if(!valor){ camposFaltan.push(etiqueta); if(el) elsFaltan.push(el); }
+  }
+  revisarCampo('coNombre', 'nombre', nombre);
+  revisarCampo('coDireccion', 'direccion', direccion);
+  revisarCampo('coAcceso', 'piso, escalera y puerta', acceso);
+  revisarCampo('coCP', 'codigo postal', cp);
+  revisarCampo('coTelefono', 'telefono', telefono);
+  if(camposFaltan.length){
+    var listaFaltan = camposFaltan.length === 1 ? camposFaltan[0] : camposFaltan.slice(0, -1).join(', ') + ' y ' + camposFaltan[camposFaltan.length - 1];
+    elsFaltan.forEach(function(el){
+      el.classList.add('co-missing');
+      el.addEventListener('input', function(){ el.classList.remove('co-missing'); });
+    });
+    var primeroFalta = elsFaltan[0];
+    if(primeroFalta){
+      if(primeroFalta.scrollIntoView) primeroFalta.scrollIntoView({block:'center'});
+      if(primeroFalta.focus) primeroFalta.focus();
+    }
+    alert('Por favor completa: ' + listaFaltan + '.');
     return;
   }
   if(!pago){
