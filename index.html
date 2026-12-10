@@ -677,7 +677,7 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
         <select id="coPago">
           <option value="">Elige cómo vas a pagar</option>
           <option value="Efectivo">Efectivo</option>
-          <option value="Tarjeta">Tarjeta</option>
+          <option value="Datáfono / TPV">Datáfono / TPV</option>
           <option value="Bizum">Bizum</option>
         </select>
       </div>
@@ -1849,7 +1849,7 @@ function sendOrderWhatsApp(){
     return;
   }
   if(!pago){
-    alert('Por favor elige el metodo de pago (efectivo, tarjeta o bizum).');
+    alert('Por favor elige el metodo de pago (efectivo, bizum o datáfono / TPV).');
     return;
   }
 
