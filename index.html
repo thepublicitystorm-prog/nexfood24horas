@@ -377,19 +377,6 @@ input:checked+.slider:before{transform:translateX(20px);}
 .btn-send-wa{width:100%;padding:1.05rem;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;border-radius:50px;font-family:var(--ff1);font-weight:800;font-size:1rem;display:flex;align-items:center;justify-content:center;gap:0.6rem;box-shadow:0 8px 24px rgba(37,211,102,0.4);transition:var(--tr);}
 .btn-send-wa:hover{transform:scale(1.02);}
 
-/* ═══ ORDER CONFIRMATION ═══ */
-#orderConfirmation{position:fixed;inset:0;background:rgba(10,10,18,0.96);z-index:1300;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity 0.4s ease;}
-#orderConfirmation.show{opacity:1;visibility:visible;}
-.oc-box{text-align:center;color:#fff;padding:2rem;}
-.oc-icon{font-size:4.5rem;animation:ocBounce 0.6s ease;margin-bottom:1rem;}
-@keyframes ocBounce{0%{transform:scale(0);}60%{transform:scale(1.2);}100%{transform:scale(1);}}
-.oc-box h3{font-family:var(--ff1);font-weight:900;font-size:1.5rem;margin-bottom:0.5rem;}
-.oc-box p{color:rgba(255,255,255,0.7);font-size:0.9rem;}
-.oc-box{max-width:420px;}
-.oc-file{margin-top:0.7rem;font-size:0.75rem;color:rgba(255,255,255,0.5);word-break:break-all;}
-.oc-btn{margin:1.4rem auto 0;max-width:320px;}
-.oc-close{display:block;margin:1rem auto 0;background:none;border:none;color:rgba(255,255,255,0.6);font-size:0.85rem;text-decoration:underline;cursor:pointer;font-family:var(--ff2);}
-
 /* ═══ MUY PRONTO (reemplaza restaurantes ficticios) ═══ */
 #muyPronto{background:linear-gradient(135deg,var(--dark) 0%,#1a0a0a 50%,#00021a 100%);padding:clamp(3rem,6vw,5rem) 0;position:relative;overflow:hidden;}
 #muyPronto::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(184,3,0,0.12) 0%,transparent 60%);pointer-events:none;}
@@ -799,19 +786,8 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
         <span>Confirmo que soy mayor de 18 años. Mi pedido incluye bebidas alcohólicas y/o tabaco.</span>
       </div>
       <button class="btn-send-wa" onclick="sendOrderWhatsApp()"><i class="fab fa-whatsapp"></i> Enviar por WhatsApp y generar tirilla</button>
+      <p id="coWaFallback" style="display:none;margin-top:0.9rem;text-align:center;font-size:0.9rem;line-height:1.5;">No se pudo abrir WhatsApp automáticamente.<br><a id="coWaFallbackLink" href="#" target="_blank" rel="noopener" onclick="coWaFallbackOpen()" style="color:#128C7E;font-weight:700;">Toca aquí para abrir WhatsApp con tu pedido</a></p>
     </div>
-  </div>
-</div>
-
-<!-- ═══ ORDER CONFIRMATION ═══ -->
-<div id="orderConfirmation">
-  <div class="oc-box">
-    <div class="oc-icon">✅</div>
-    <h3 id="ocTitle">¡Pedido listo!</h3>
-    <p id="ocPdfMsg">Pulsa Abrir WhatsApp para enviarnos tu pedido.</p>
-    <p class="oc-file" id="ocFile"></p>
-    <button class="btn-send-wa oc-btn" onclick="openWhatsAppOrder()"><i class="fab fa-whatsapp"></i> Abrir WhatsApp</button>
-    <button class="oc-close" onclick="closeOrderConfirmation(false)">Cerrar</button>
   </div>
 </div>
 
@@ -2292,6 +2268,8 @@ function generateOrderPDF(nombre,direccion,acceso,cp,telefono,pago,notas,items,s
 }
 
 function sendOrderWhatsApp(){
+  var fb0 = document.getElementById('coWaFallback');
+  if(fb0) fb0.style.display = 'none';
   var nombre = document.getElementById('coNombre').value.trim();
   var direccion = document.getElementById('coDireccion').value.trim();
   var acceso = document.getElementById('coAcceso').value.trim();
@@ -2390,35 +2368,46 @@ function sendOrderWhatsApp(){
     items: Object.keys(cart).map(function(id){ return {id:parseInt(id), qty:cart[id]}; })
   });
 
-  var pdfOk = generateOrderPDF(nombre,direccion,accesoTxt,cp,telefono,pago,notas,pdfItems,sub,dom,total,tk);
+  /* La tirilla se descarga PRIMERO y luego se abre WhatsApp directamente:
+     un solo toque envía el pedido, sin pantalla intermedia donde el
+     cliente pueda creer que ya pidió sin haber enviado nada. */
+  generateOrderPDF(nombre,direccion,accesoTxt,cp,telefono,pago,notas,pdfItems,sub,dom,total,tk);
   /* El mensaje lleva siempre el resumen del pedido; el PDF es solo el comprobante del cliente. */
   var message = lines.join('\n');
-  pendingWaUrl = 'https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(message);
-
-  showOrderConfirmation(pdfOk, ticketFileName(tk));
+  var waUrl = 'https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(message);
+  pendingWaUrl = waUrl;
+  var waWin = null;
+  try{ waWin = window.open(waUrl, '_blank'); }catch(e){ waWin = null; }
+  if(waWin && !waWin.closed){
+    /* WhatsApp se abrió: se cierra el formulario y se vacía el carrito. */
+    document.getElementById('checkoutModal').classList.remove('show');
+    var idsAntes = Object.keys(cart);
+    cart = {};
+    updateCartUI();
+    idsAntes.forEach(function(idStr){ refreshProductCardQty(parseInt(idStr, 10)); });
+  }else{
+    /* El navegador bloqueó la ventana: el cliente sigue en el formulario
+       con un enlace directo a WhatsApp (un toque real nunca se bloquea). */
+    var fbLink = document.getElementById('coWaFallbackLink');
+    if(fbLink) fbLink.href = waUrl;
+    var fb = document.getElementById('coWaFallback');
+    if(fb) fb.style.display = 'block';
+  }
 }
 
 var pendingWaUrl = '';
 function ticketFileName(t){ return 'Tirilla-NF24HORAS-' + t.num + '.pdf'; }
 
-function showOrderConfirmation(pdfOk, fileName){
+/* Enlace de emergencia si el navegador bloquea la ventana de WhatsApp:
+   el toque real abre WhatsApp y el carrito se vacía como siempre. */
+function coWaFallbackOpen(){
   document.getElementById('checkoutModal').classList.remove('show');
-  var conf = document.getElementById('orderConfirmation');
-  var title = document.getElementById('ocTitle');
-  var msgEl = document.getElementById('ocPdfMsg');
-  var fileEl = document.getElementById('ocFile');
-  if(title) title.textContent = pdfOk ? 'Tu tirilla se descargó' : '¡Pedido listo!';
-  if(msgEl) msgEl.textContent = 'Pulsa Abrir WhatsApp para enviarnos tu pedido.';
-  if(fileEl) fileEl.textContent = pdfOk ? 'Archivo: ' + fileName : '';
-  conf.classList.add('show');
-}
-function closeOrderConfirmation(clearCart){
-  document.getElementById('orderConfirmation').classList.remove('show');
-  if(clearCart){ cart = {}; updateCartUI(); renderMenuSections(); }
-}
-function openWhatsAppOrder(){
-  if(pendingWaUrl) window.open(pendingWaUrl, '_blank');
-  closeOrderConfirmation(true);
+  var fb = document.getElementById('coWaFallback');
+  if(fb) fb.style.display = 'none';
+  var idsAntes = Object.keys(cart);
+  cart = {};
+  updateCartUI();
+  idsAntes.forEach(function(idStr){ refreshProductCardQty(parseInt(idStr, 10)); });
 }
 
 /* ════════════════════════════════════════════
