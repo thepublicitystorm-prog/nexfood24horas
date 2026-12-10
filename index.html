@@ -495,14 +495,14 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
     <div class="cob-card" id="cobCard">
       <div class="cob-badge">NF 24 HORAS &middot; ENTREGA A DOMICILIO</div>
       <h2 class="cob-title">Antes de pedir, comprueba si tenemos cobertura en tu código postal</h2>
-      <p class="cob-sub">Escribe tu c&oacute;digo postal y lo comprobamos en un momento, antes de que empieces tu pedido.</p>
+      <p class="cob-sub" id="cobSub">Escribe tu c&oacute;digo postal y lo comprobamos en un momento, antes de que empieces tu pedido.</p>
       <div class="cob-form" id="cobForm">
         <input type="text" id="cobCP" placeholder="00000" inputmode="numeric" autocomplete="postal-code" maxlength="5" aria-label="Código postal" onkeydown="if(event.key==='Enter')nfComprobarCobertura()">
         <button class="cob-btn" id="cobBtn" type="button" onclick="nfComprobarCobertura()">Comprobar cobertura</button>
       </div>
       <div class="cob-msg" id="cobMsg" role="status" aria-live="polite"></div>
       <div class="cob-nocov" id="cobNoCov" style="display:none;">
-        <p class="cob-nocov-txt">No tenemos cobertura en tu zona, pero contacta con nuestro equipo de servicio al cliente para verificarlo.</p>
+        <p class="cob-nocov-txt">No contamos con cobertura en ese c&oacute;digo postal. Contacta con servicio al cliente para revisarlo.</p>
         <div class="cob-form">
           <button class="cob-btn secondary" type="button" onclick="nfContactarSinCobertura()"><i class="fab fa-whatsapp"></i> Contactar por WhatsApp</button>
         </div>
@@ -1372,10 +1372,12 @@ function nfComprobarCobertura(){
   var nocov = document.getElementById('cobNoCov');
   var form = document.getElementById('cobForm');
   var chg = document.getElementById('cobChange');
+  var sub = document.getElementById('cobSub');
   if (!inp || !msg) return;
   var cp = nfNormalizarCP(inp.value);
   if (nocov) nocov.style.display = 'none';
   if (chg) chg.style.display = 'none';
+  if (sub) sub.style.display = '';
   if (cp.length !== 5) {
     msg.className = 'cob-msg err';
     msg.textContent = 'Escribe un código postal válido de 5 cifras.';
@@ -1392,10 +1394,12 @@ function nfComprobarCobertura(){
     msg.className = 'cob-msg err';
     msg.textContent = 'Escribe un código postal válido de 5 cifras.';
   } else {
-    /* Sin cobertura (no registrado o ambiguo): no se muestra ningún precio. */
+    /* Sin cobertura (no registrado o ambiguo): no se muestra ningún precio.
+       Una sola línea corta en el bloque; sin título y sin subtítulo. */
     if (form) form.style.display = 'none';
-    msg.className = 'cob-msg nocov';
-    msg.textContent = 'De momento no llegamos a tu zona.';
+    msg.className = 'cob-msg';
+    msg.textContent = '';
+    if (sub) sub.style.display = 'none';
     if (nocov) nocov.style.display = 'block';
     if (chg) chg.style.display = 'inline-block';
     nfRegistrarSinCobertura(cp, null, r.estado === 'ambiguo' ? 'ambiguo' : 'no-registrado');
@@ -1409,8 +1413,10 @@ function nfCambiarCP(){
   var nocov = document.getElementById('cobNoCov');
   var chg = document.getElementById('cobChange');
   var inp = document.getElementById('cobCP');
+  var sub = document.getElementById('cobSub');
   if (form) form.style.display = 'flex';
   if (msg) { msg.className = 'cob-msg'; msg.textContent = ''; }
+  if (sub) sub.style.display = '';
   if (nocov) nocov.style.display = 'none';
   if (chg) chg.style.display = 'none';
   if (inp) { inp.value = ''; if (inp.focus) inp.focus(); }
