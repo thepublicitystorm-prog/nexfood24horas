@@ -1918,17 +1918,44 @@ function generateOrderPDF(nombre,direccion,acceso,cp,telefono,pago,notas,items,s
     var etaMin = (((parseInt(hp[0],10) || 0) * 60 + (parseInt(hp[1],10) || 0) + 75) % 1440 + 1440) % 1440;
     var eta = ('0' + Math.floor(etaMin / 60)).slice(-2) + ':' + ('0' + (etaMin % 60)).slice(-2);
 
-    /* Plantilla oficial (Orden Maestra): logo, Menu Digital, franja negra
-       TIRILLA / FECHA / HORA, datos del cliente, pedido, subtotal / envio /
-       total, FORMA DE PAGO (franja negra), NOTAS IMPORTANTES (fondo gris),
-       HORA ESTIMADA DE ENTREGA, gracias. Sin marcos rojos/verdes (eran guias). */
+    /* Plantilla oficial EXACTA (imagen 224623_1_w3ia.jpg): logo, Menu Digital,
+       franja negra con TIRILLA# | FECHA | HORA en TRES COLUMNAS, datos del
+       cliente en CASILLAS con borde fino (CP y Acceso uno al lado del otro),
+       separador de rayas, Pedido, Subtotal: / Costo de Envío: / Total:,
+       FORMA DE PAGO subrayado + franja negra con el metodo, NOTAS IMPORTANTES
+       en caja gris, HORA ESTIMADA DE ENTREGA en casilla, gracias.
+       Sin marcos rojos/verdes: eran guias de colocacion de la plantilla. */
     var PW = 80, ML = 5, RW = PW - ML * 2;
     var ops = [];
     var y = 6;
     function lh(size){ return size * 0.3528 * 1.25; }
-    function charsFor(size){ return Math.max(10, Math.floor(RW / (size * 0.3528 * 0.52))); }
-    function T(s, size, bold, align, color, yAbs, xAbs){
-      ops.push({k:'t', s:String(s == null ? '' : s), z:size, b:!!bold, a:align || 'l', c:(color == null ? 0 : color), x:(xAbs == null ? (align === 'c' ? PW / 2 : (align === 'r' ? PW - ML : ML)) : xAbs), y:(yAbs == null ? y : yAbs)});
+    function charsForW(size, w){ return Math.max(10, Math.floor(w / (size * 0.3528 * 0.52))); }
+    function charsFor(size){ return charsForW(size, RW); }
+    /* Medida real del texto (para que el nombre del producto nunca se solape
+       con el precio de la derecha): instancia de jsPDF solo para medir. */
+    var meas = null;
+    try{ meas = new jsPDFLib({unit:'mm', format:[PW, 100]}); }catch(e){ meas = null; }
+    function textW(txt, size, bold){
+      if(!meas) return String(txt).length * size * 0.3528 * 0.55;
+      meas.setFont('helvetica', bold ? 'bold' : 'normal');
+      meas.setFontSize(size);
+      return meas.getTextWidth(txt);
+    }
+    function wrapByWidth(text, maxW, size, bold){
+      var words = String(text).split(/\s+/), out = [], cur = '';
+      words.forEach(function(w){
+        var trial = cur ? cur + ' ' + w : w;
+        if(textW(trial, size, bold) <= maxW || !cur) cur = trial;
+        else { out.push(cur); cur = w; }
+      });
+      if(cur) out.push(cur);
+      return out.length ? out : [''];
+    }
+    function T(s, size, bold, align, color, yAbs, xAbs, underline){
+      var yy = (yAbs == null ? y : yAbs);
+      var xx = (xAbs == null ? (align === 'c' ? PW / 2 : (align === 'r' ? PW - ML : ML)) : xAbs);
+      ops.push({k:'t', s:String(s == null ? '' : s), z:size, b:!!bold, a:align || 'l', c:(color == null ? 0 : color), x:xx, y:yy});
+      if(underline) ops.push({k:'u', s:String(s == null ? '' : s), z:size, b:!!bold, a:align || 'l', c:(color == null ? 0 : color), x:xx, y:yy});
       if(yAbs == null) y += lh(size);
     }
     function gap(h){ y += h; }
@@ -1945,31 +1972,65 @@ function generateOrderPDF(nombre,direccion,acceso,cp,telefono,pago,notas,items,s
       }
       y += 3;
     }
-    function campo(etiqueta, valor, size){
+    /* Casilla con borde fino (como las de la plantilla) con el valor dentro.
+       La casilla crece con el texto; minLines fija su altura minima. */
+    function campoCaja(etiqueta, valor, size, minLines){
       T(etiqueta, 8, false, 'l', 100);
-      ticketWrap(String(valor == null ? '' : valor), charsFor(size)).forEach(function(ln){ T(ln, size, true); });
-      gap(1.5);
+      var lines = ticketWrap(String(valor == null ? '' : valor), charsForW(size, RW - 4));
+      var n = Math.max(lines.length, minLines || 1);
+      var bh = 2 + n * lh(size) + 2;
+      var boxY = y;
+      ops.push({k:'b', x:ML, y:boxY, w:RW, h:bh, c:120});
+      var ty = boxY + 2 + lh(size) * 0.8;
+      lines.forEach(function(ln){ T(ln, size, true, 'l', 0, ty, ML + 2); ty += lh(size); });
+      y = boxY + bh;
+      gap(3);
+    }
+    /* CP y Acceso uno al lado del otro, cada uno con su casilla. */
+    function campoDoble(et1, v1, et2, v2, size){
+      var w1 = RW * 0.32, gapW = RW * 0.08, w2 = RW - w1 - gapW;
+      var x2 = ML + w1 + gapW;
+      var ly = y;
+      T(et1, 8, false, 'l', 100, ly, ML);
+      T(et2, 8, false, 'l', 100, ly, x2);
+      y = ly + lh(8);
+      var l1 = ticketWrap(String(v1 == null ? '' : v1), charsForW(size, w1 - 4));
+      var l2 = ticketWrap(String(v2 == null ? '' : v2), charsForW(size, w2 - 4));
+      var n = Math.max(l1.length, l2.length, 1);
+      var bh = 2 + n * lh(size) + 2;
+      var boxY = y;
+      ops.push({k:'b', x:ML, y:boxY, w:w1, h:bh, c:120});
+      ops.push({k:'b', x:x2, y:boxY, w:w2, h:bh, c:120});
+      var ty = boxY + 2 + lh(size) * 0.8;
+      l1.forEach(function(ln, i){ T(ln, size, true, 'l', 0, ty + i * lh(size), ML + 2); });
+      l2.forEach(function(ln, i){ T(ln, size, true, 'l', 0, ty + i * lh(size), x2 + 2); });
+      y = boxY + bh;
+      gap(3);
     }
 
     /* Logo y cabecera */
     ops.push({k:'i', y:y, h:30});
     y += 30 + 3;
     T('Menu Digital', 12, true, 'c');
-    T('Entrega 24/7 · Madrid', 9, false, 'c');
+    T('Entrega 24/7 * Madrid', 9, false, 'c');
     gap(2);
-    /* Franja negra TIRILLA / FECHA / HORA */
+    /* Franja negra: TIRILLA# | FECHA | HORA en TRES COLUMNAS */
     var barY = y;
-    bar(17, 0);
-    T('TIRILLA Nº ' + t.num, 9, true, 'l', 255, barY + 5.5, ML + 3);
-    T('FECHA ' + t.fecha, 9, true, 'l', 255, barY + 10.5, ML + 3);
-    T('HORA (Madrid) ' + t.hora, 9, true, 'l', 255, barY + 15.5, ML + 3);
+    var barH = 15;
+    bar(barH, 0);
+    var colW = RW / 3;
+    var cols = [['TIRILLA#', t.num], ['FECHA', t.fecha], ['HORA', t.hora]];
+    cols.forEach(function(c, i){
+      var cx = ML + colW * i + colW / 2;
+      T(c[0], 9, true, 'c', 255, barY + 5, cx, true);
+      T(c[1], 10, true, 'c', 255, barY + 11.5, cx);
+    });
     gap(3);
-    /* Datos del cliente */
-    campo('Nombre del Cliente:', nombre, 11);
-    campo('Teléfono:', telefono, 11);
-    campo('Dirección:', direccion, 11);
-    campo('Código Postal:', cp, 11);
-    campo('Piso, escalera y puerta:', acceso, 11);
+    /* Datos del cliente en casillas */
+    campoCaja('Nombre del Cliente:', nombre, 11, 1);
+    campoCaja('Teléfono:', telefono, 11, 1);
+    campoCaja('Dirección:', direccion, 11, 2);
+    campoDoble('CP:', cp, 'Acceso:', acceso, 11);
     gap(2);
     dash();
     gap(2);
@@ -1990,7 +2051,8 @@ function generateOrderPDF(nombre,direccion,acceso,cp,telefono,pago,notas,items,s
       T('[ ' + String(cat).replace('GUARNICION','GUARNICIÓN') + ' ]', 9, true);
       groups[cat].forEach(function(it){
         var price = ticketEur(it.total);
-        var lines = ticketWrap(it.qty + 'x ' + it.nombre, charsFor(9) - price.length - 1);
+        var availW = RW - textW(price, 9, false) - 3;
+        var lines = wrapByWidth(it.qty + 'x ' + it.nombre, availW, 9, false);
         lines.forEach(function(ln, i){
           T((i === 0 ? ln : '   ' + ln), 9, false);
           if(i === 0) ops.push({k:'t', s:price, z:9, b:false, a:'r', c:0, x:PW - ML, y:y - lh(9)});
@@ -2001,35 +2063,44 @@ function generateOrderPDF(nombre,direccion,acceso,cp,telefono,pago,notas,items,s
     dash();
     gap(2);
     /* Totales */
-    T('Subtotal', 9, false);
+    T('Subtotal:', 9, false);
     ops.push({k:'t', s:ticketEur(sub), z:9, b:false, a:'r', c:0, x:PW - ML, y:y - lh(9)});
-    T('Costo de Envío', 9, false);
+    T('Costo de Envío:', 9, false);
     ops.push({k:'t', s:(dom == null ? 'a confirmar' : ticketEur(dom)), z:9, b:false, a:'r', c:0, x:PW - ML, y:y - lh(9)});
-    T('TOTAL', 13, true);
-    ops.push({k:'t', s:ticketEur(total), z:13, b:true, a:'r', c:0, x:PW - ML, y:y - lh(13)});
+    T('Total:', 11, true);
+    ops.push({k:'t', s:ticketEur(total), z:11, b:true, a:'r', c:0, x:PW - ML, y:y - lh(11)});
     if(dom == null) T('Mas envio a confirmar', 9, true, 'c');
     gap(3);
-    /* Forma de pago (franja negra) */
-    T('FORMA DE PAGO', 10, true, 'c');
+    /* Forma de pago: titulo subrayado + franja negra con el metodo */
+    var fpY = y;
+    T('FORMA DE PAGO', 10, true, 'c', 0, fpY, PW / 2, true);
+    y = fpY + lh(10);
+    gap(1.5);
     var pagoY = y;
     bar(12, 0);
     T(String(pago).toUpperCase(), 14, true, 'c', 255, pagoY + 8.5);
     gap(3);
-    /* Notas importantes (fondo gris) */
-    T('NOTAS IMPORTANTES', 9, true, 'c');
-    var notasLines = notas ? ticketWrap(notas, charsFor(9)) : [];
-    var notasH = 8 + Math.max(1, notasLines.length) * lh(9) + 4;
+    /* Notas importantes: titulo DENTRO de la caja gris */
+    var notasLines = notas ? ticketWrap(notas, charsForW(9, RW - 4)) : [];
+    var nLines = Math.max(1, notasLines.length);
+    var notasH = Math.max(16, 2 + lh(9) + 1 + nLines * lh(9) + 3);
     var notasY = y;
     ops.push({k:'r', x:ML, y:notasY, w:RW, h:notasH, f:233});
-    y += 5;
-    notasLines.forEach(function(ln){ T(ln, 9, false); });
+    T('NOTAS IMPORTANTES', 9, true, 'c', 0, notasY + 5);
+    var ny = notasY + 5 + lh(9) + 1;
+    notasLines.forEach(function(ln){ T(ln, 9, false, 'l', 0, ny, ML + 2); ny += lh(9); });
     y = notasY + notasH;
     gap(3);
     dash();
     gap(2);
-    /* Hora estimada y gracias */
+    /* Hora estimada: titulo + casilla con la hora */
     T('HORA ESTIMADA DE ENTREGA', 9, true, 'c');
-    T(eta, 14, true, 'c');
+    gap(1.5);
+    var etaW = 30, etaH = 9;
+    var etaX = (PW - etaW) / 2;
+    ops.push({k:'b', x:etaX, y:y, w:etaW, h:etaH, c:120});
+    T(eta, 12, true, 'c', 0, y + 6.2);
+    y += etaH;
     gap(2);
     T('¡Gracias por tu Pedido!', 10, true, 'c');
     var H = y + 8;
@@ -2043,6 +2114,19 @@ function generateOrderPDF(nombre,direccion,acceso,cp,telefono,pago,notas,items,s
         if(o.a === 'c') doc.text(o.s, o.x, o.y, {align:'center'});
         else if(o.a === 'r') doc.text(o.s, o.x, o.y, {align:'right'});
         else doc.text(o.s, o.x, o.y);
+      }else if(o.k === 'u'){
+        doc.setFont('helvetica', o.b ? 'bold' : 'normal');
+        doc.setFontSize(o.z);
+        doc.setTextColor(o.c);
+        var w = doc.getTextWidth(o.s);
+        var x1 = o.a === 'c' ? o.x - w / 2 : (o.a === 'r' ? o.x - w : o.x);
+        doc.setDrawColor(o.c);
+        doc.setLineWidth(0.4);
+        doc.line(x1, o.y + 1.2, x1 + w, o.y + 1.2);
+      }else if(o.k === 'b'){
+        doc.setDrawColor(o.c == null ? 120 : o.c);
+        doc.setLineWidth(0.4);
+        doc.rect(o.x, o.y, o.w, o.h, 'S');
       }else if(o.k === 'r'){
         doc.setFillColor(o.f, o.f, o.f);
         doc.rect(o.x, o.y, o.w, o.h, 'F');
