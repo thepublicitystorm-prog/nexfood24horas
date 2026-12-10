@@ -208,19 +208,17 @@ button{border:none;background:none;cursor:pointer;font-family:inherit;-webkit-ta
   .cob-check-c,.cob-check-p{animation:none;stroke-dashoffset:0;}
   .cob-celeb-title,.cob-celeb-sub{animation:none;}
   .cob-celeb-btn{animation:none;}
-  #vistaLimpia.vl-in{animation:none;}
+  #cobOk.cob-ok-in{animation:none;}
 }
-/* Vista limpia tras confirmar la cobertura: solo el título para pedir, el
-   botón rojo bien visible y el enlace para cambiar el CP; el menú queda
-   justo debajo, sin el texto del comprobador ni el hero. */
-#vistaLimpia{display:none;background:var(--bg);padding:calc(var(--nav-h) + 1.2rem) 0 1.4rem;text-align:center;scroll-margin-top:72px;}
-#vistaLimpia .con{display:flex;flex-direction:column;align-items:center;gap:.55rem;}
+/* Confirmación en el mismo comprobador: tras confirmar la cobertura, la
+   tarjeta muestra el check, el título para pedir y el botón rojo bien
+   visible; el hero y el menú quedan como siempre, sin saltos de pantalla. */
+#cobOk{display:none;flex-direction:column;align-items:center;gap:.55rem;text-align:center;}
 .vl-check{width:44px;height:44px;border-radius:50%;border:3px solid #16a34a;color:#16a34a;display:flex;align-items:center;justify-content:center;font-size:1.45rem;font-weight:900;line-height:1;}
 .vl-title{font-family:var(--ff1);font-weight:800;font-size:clamp(1.35rem,5vw,1.9rem);color:#15803d;margin:0;line-height:1.2;}
 [data-theme="dark"] .vl-title{color:#4ade80;}
 .vl-btn{margin-top:.35rem;}
-#vistaLimpia .cob-change{margin-top:.1rem;}
-#vistaLimpia.vl-in{animation:cobPop .45s cubic-bezier(.34,1.56,.64,1) both;}
+#cobOk.cob-ok-in{animation:cobPop .45s cubic-bezier(.34,1.56,.64,1) both;}
 /* Pedido bloqueado hasta confirmar cobertura */
 body.nf-sin-cobertura .pq-add,body.nf-sin-cobertura #cartFab,body.nf-sin-cobertura .btn-checkout{opacity:.45;}
 /* La burbuja flotante de WhatsApp se oculta mientras el comprobador está en
@@ -515,28 +513,23 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
 </div>
 
 
-<!-- ═══ VISTA LIMPIA TRAS CONFIRMAR COBERTURA ═══ -->
-<section id="vistaLimpia" style="display:none;" aria-label="Inicia tu pedido">
-  <div class="con">
-    <span class="vl-check" aria-hidden="true">&#10003;</span>
-    <h2 class="vl-title">Ya puedes iniciar tu pedido</h2>
-    <button class="cob-btn vl-btn" type="button" onclick="scrollToMenu()">Ver el men&uacute; y pedir</button>
-    <button class="cob-change" type="button" onclick="nfCambiarCP()">Cambiar c&oacute;digo postal</button>
-  </div>
-</section>
-
 <!-- ═══ COMPROBADOR DE COBERTURA (PASO 1: ANTES DE PEDIR) ═══ -->
 <section id="cobertura" aria-label="Comprobar cobertura de entrega">
   <div class="con">
     <div class="cob-card" id="cobCard">
       <div class="cob-badge">NF 24 HORAS &middot; ENTREGA A DOMICILIO</div>
-      <h2 class="cob-title">Antes de pedir, comprueba si tenemos cobertura en tu código postal</h2>
+      <h2 class="cob-title" id="cobTitle">Antes de pedir, comprueba si tenemos cobertura en tu código postal</h2>
       <p class="cob-sub" id="cobSub">Escribe tu c&oacute;digo postal y lo comprobamos en un momento, antes de que empieces tu pedido.</p>
       <div class="cob-form" id="cobForm">
         <input type="text" id="cobCP" placeholder="00000" inputmode="numeric" autocomplete="postal-code" maxlength="5" aria-label="Código postal" onkeydown="if(event.key==='Enter')nfComprobarCobertura()">
         <button class="cob-btn" id="cobBtn" type="button" onclick="nfComprobarCobertura()">Comprobar cobertura</button>
       </div>
       <div class="cob-msg" id="cobMsg" role="status" aria-live="polite"></div>
+      <div class="cob-ok" id="cobOk" style="display:none;" aria-label="Inicia tu pedido">
+        <span class="vl-check" aria-hidden="true">&#10003;</span>
+        <h2 class="vl-title">Ya puedes iniciar tu pedido</h2>
+        <button class="cob-btn vl-btn" type="button" onclick="scrollToMenu()">Ver el men&uacute; y pedir</button>
+      </div>
       <div class="cob-nocov" id="cobNoCov" style="display:none;">
         <p class="cob-nocov-txt">No contamos con cobertura en ese c&oacute;digo postal. Contacta con servicio al cliente para revisarlo.</p>
         <div class="cob-form">
@@ -1475,9 +1468,10 @@ function nfComprobarCobertura(){
       var conf = msgEl.querySelector ? msgEl.querySelector('.cob-confetti') : null;
       setTimeout(function(){ if (conf && conf.parentNode) conf.parentNode.removeChild(conf); }, 3400);
     })(msg);
-    /* A los ~3,2 s la celebración ya se ha visto: pasar a la vista limpia
-       (sin el comprobador ni el hero, con el menú justo debajo). Si el
-       cliente toca el botón antes, salta de inmediato (nfIrAVistaLimpia). */
+    /* A los ~3,2 s la celebración ya se ha visto: la misma tarjeta del
+       comprobador cambia a la confirmación (sin esconder el hero ni
+       saltar al menú). Si el cliente toca el botón antes, salta de
+       inmediato (nfIrAVistaLimpia). */
     if (NF_VISTA_LIMPIA_T) clearTimeout(NF_VISTA_LIMPIA_T);
     NF_VISTA_LIMPIA_T = setTimeout(function(){ nfVistaLimpia(); }, 3200);
   } else if (r.estado === 'invalido') {
@@ -1498,16 +1492,14 @@ function nfComprobarCobertura(){
 function nfCambiarCP(){
   NF_COBERTURA_OK = false; NF_COBERTURA_CP = '';
   document.body.classList.add('nf-sin-cobertura');
-  /* Si se estaba en la vista limpia: quitar su temporizador, volver a
-     mostrar el comprobador y el hero, y ocultar la vista limpia. */
+  /* Si se estaba en la confirmación en el mismo comprobador: quitar su
+     temporizador y volver a mostrar el comprobador tal como estaba. El
+     hero nunca se oculta, así que no hay nada que restaurar. */
   if (NF_VISTA_LIMPIA_T) { clearTimeout(NF_VISTA_LIMPIA_T); NF_VISTA_LIMPIA_T = null; }
-  var cobSec = document.getElementById('cobertura');
-  var heroSec = document.getElementById('hero');
-  var vistaSec = document.getElementById('vistaLimpia');
-  if (cobSec) cobSec.style.display = '';
-  if (heroSec) heroSec.style.display = '';
-  if (vistaSec) vistaSec.style.display = 'none';
-  if (document.body && document.body.classList) document.body.classList.remove('nf-vista-limpia');
+  var title = document.getElementById('cobTitle');
+  var ok = document.getElementById('cobOk');
+  if (title) title.style.display = '';
+  if (ok) { ok.style.display = 'none'; if (ok.classList) ok.classList.remove('cob-ok-in'); }
   var form = document.getElementById('cobForm');
   var msg = document.getElementById('cobMsg');
   var nocov = document.getElementById('cobNoCov');
@@ -1521,26 +1513,32 @@ function nfCambiarCP(){
   if (chg) chg.style.display = 'none';
   if (inp) { inp.value = ''; if (inp.focus) inp.focus(); }
 }
-/* Vista limpia tras confirmar la cobertura: oculta el comprobador y el
-   hero, muestra la vista limpia (título para pedir, botón rojo bien
-   visible, enlace para cambiar el CP) y sube hasta arriba, donde el menú
-   queda justo debajo. Misma página: el carrito y el CP confirmado no se
-   pierden. */
+/* Confirmación en el mismo comprobador: la tarjeta cambia a la
+   confirmación (check, título para pedir, botón rojo bien visible y
+   enlace para cambiar el CP) en el mismo sitio de la página inicial.
+   El hero no se oculta y no hay ningún salto de pantalla: el menú queda
+   debajo como siempre y el cliente solo entra en él al tocar el botón
+   rojo. Misma página: el carrito y el CP confirmado no se pierden. */
 var NF_VISTA_LIMPIA_T = null;
 function nfVistaLimpia(){
   if (NF_VISTA_LIMPIA_T) { clearTimeout(NF_VISTA_LIMPIA_T); NF_VISTA_LIMPIA_T = null; }
-  var cob = document.getElementById('cobertura');
-  var hero = document.getElementById('hero');
-  var vista = document.getElementById('vistaLimpia');
-  if (cob) cob.style.display = 'none';
-  if (hero) hero.style.display = 'none';
-  if (vista) {
-    vista.style.display = 'block';
-    if (vista.classList) { vista.classList.remove('vl-in'); void vista.offsetWidth; vista.classList.add('vl-in'); }
-    var reduce = (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    if (vista.scrollIntoView) vista.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'start'});
+  var title = document.getElementById('cobTitle');
+  var sub = document.getElementById('cobSub');
+  var form = document.getElementById('cobForm');
+  var msg = document.getElementById('cobMsg');
+  var nocov = document.getElementById('cobNoCov');
+  var ok = document.getElementById('cobOk');
+  var chg = document.getElementById('cobChange');
+  if (title) title.style.display = 'none';
+  if (sub) sub.style.display = 'none';
+  if (form) form.style.display = 'none';
+  if (msg) { msg.className = 'cob-msg'; msg.textContent = ''; }
+  if (nocov) nocov.style.display = 'none';
+  if (ok) {
+    ok.style.display = 'flex';
+    if (ok.classList) { ok.classList.remove('cob-ok-in'); void ok.offsetWidth; ok.classList.add('cob-ok-in'); }
   }
-  if (document.body && document.body.classList) document.body.classList.add('nf-vista-limpia');
+  if (chg) chg.style.display = 'inline-block';
 }
 function nfIrAVistaLimpia(){
   if (NF_VISTA_LIMPIA_T) { clearTimeout(NF_VISTA_LIMPIA_T); NF_VISTA_LIMPIA_T = null; }
