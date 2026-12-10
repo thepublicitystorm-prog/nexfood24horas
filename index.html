@@ -183,6 +183,28 @@ button{border:none;background:none;cursor:pointer;font-family:inherit;-webkit-ta
 @keyframes cobShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 .cob-pop{animation:cobPop .45s cubic-bezier(.34,1.56,.64,1);}
 @keyframes cobPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+/* Celebración al confirmar cobertura: check animado, mensaje alegre y
+   confeti corto en verde y dorado. El confeti cae solo sobre la parte
+   superior (nunca llega al botón) y se retira solo a los ~3,4 s. */
+.cob-celeb{position:relative;overflow:hidden;border-radius:18px;padding-top:.4rem;}
+.cob-confetti{position:absolute;top:0;left:0;right:0;height:170px;overflow:hidden;pointer-events:none;}
+.cob-conf{position:absolute;top:-14px;height:10px;border-radius:2px;opacity:0;animation:cobConfFall var(--cob-t,2.2s) var(--cob-d,0s) cubic-bezier(.2,.6,.6,1) forwards;}
+@keyframes cobConfFall{0%{opacity:0;transform:translateY(0) translateX(0) rotate(0deg);}12%{opacity:1;}75%{opacity:1;}100%{opacity:0;transform:translateY(185px) translateX(var(--cob-x,0px)) rotate(var(--cob-r,180deg));}}
+.cob-check{width:74px;height:74px;margin:.2rem auto .7rem;display:block;}
+.cob-check-c{fill:none;stroke:#16a34a;stroke-width:3.5;stroke-dasharray:151;stroke-dashoffset:151;animation:cobDraw .6s ease-out forwards;}
+.cob-check-p{fill:none;stroke:#16a34a;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:34;stroke-dashoffset:34;animation:cobDraw .4s ease-out .45s forwards;}
+@keyframes cobDraw{to{stroke-dashoffset:0;}}
+.cob-celeb-title{display:block;font-family:var(--ff1);font-weight:800;font-size:clamp(1.25rem,4.5vw,1.6rem);color:#15803d;line-height:1.25;animation:cobPop .45s cubic-bezier(.34,1.56,.64,1) .15s both;}
+[data-theme="dark"] .cob-celeb-title{color:#4ade80;}
+.cob-celeb-sub{display:block;font-family:var(--ff2);color:var(--text-soft);margin:.45rem 0 .9rem;font-size:1rem;animation:cobPop .45s cubic-bezier(.34,1.56,.64,1) .3s both;}
+.cob-celeb-btn{animation:cobBtnPulse 1.7s ease-in-out .5s 3;}
+@keyframes cobBtnPulse{0%,100%{transform:scale(1);box-shadow:0 8px 24px rgba(184,3,0,.35);}50%{transform:scale(1.06);box-shadow:0 8px 30px rgba(184,3,0,.55);}}
+@media (prefers-reduced-motion: reduce){
+  .cob-confetti{display:none;}
+  .cob-check-c,.cob-check-p{animation:none;stroke-dashoffset:0;}
+  .cob-celeb-title,.cob-celeb-sub{animation:none;}
+  .cob-celeb-btn{animation:none;}
+}
 /* Pedido bloqueado hasta confirmar cobertura */
 body.nf-sin-cobertura .pq-add,body.nf-sin-cobertura #cartFab,body.nf-sin-cobertura .btn-checkout{opacity:.45;}
 /* La burbuja flotante de WhatsApp se oculta mientras el comprobador está en
@@ -1367,6 +1389,26 @@ function nfAplicarCobertura(cp){
   var co = document.getElementById('coCP');
   if (co) { co.value = cp; if (typeof nfAlCambiarCP === 'function') nfAlCambiarCP(); }
 }
+/* Confeti corto (verde y dorado) para celebrar la cobertura confirmada.
+   Son piezas <i> con posiciones y tiempos aleatorios; caen solo sobre la
+   parte superior del mensaje y se desvanecen solas. Con movimiento
+   reducido (prefers-reduced-motion) no se genera nada. */
+function nfConfettiHTML(){
+  if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return '';
+  var colores = ['#16a34a', '#F7D164', '#15803d', '#d4a820', '#22c55e'];
+  var html = '';
+  for (var i = 0; i < 26; i++) {
+    var left = (Math.random() * 96).toFixed(1);
+    var delay = (Math.random() * 0.9).toFixed(2);
+    var dur = (1.6 + Math.random() * 1.2).toFixed(2);
+    var rot = Math.floor(Math.random() * 540 - 270);
+    var drift = Math.floor(Math.random() * 60 - 30);
+    var color = colores[i % colores.length];
+    var w = 6 + Math.floor(Math.random() * 4);
+    html += '<i class="cob-conf" style="left:' + left + '%;--cob-d:' + delay + 's;--cob-t:' + dur + 's;--cob-r:' + rot + 'deg;--cob-x:' + drift + 'px;width:' + w + 'px;background:' + color + '"></i>';
+  }
+  return html;
+}
 function nfComprobarCobertura(){
   var inp = document.getElementById('cobCP');
   var msg = document.getElementById('cobMsg');
@@ -1388,9 +1430,19 @@ function nfComprobarCobertura(){
   if (r.estado === 'ok') {
     nfAplicarCobertura(cp);
     if (form) form.style.display = 'none';
-    msg.className = 'cob-msg ok';
-    msg.innerHTML = '&#10003; <strong>&iexcl;Perfecto! Hacemos entrega en tu zona.</strong><br><button class="cob-btn" type="button" onclick="scrollToMenu()">Ver el men&uacute; y pedir</button>';
+    msg.className = 'cob-msg ok cob-celeb';
+    msg.innerHTML = '<div class="cob-confetti" aria-hidden="true">' + nfConfettiHTML() + '</div>'
+      + '<svg class="cob-check" viewBox="0 0 52 52" aria-hidden="true"><circle class="cob-check-c" cx="26" cy="26" r="24"/><path class="cob-check-p" d="M14.5 27l7.5 7.5L38 18.5"/></svg>'
+      + '<strong class="cob-celeb-title">&iexcl;Excelente! &iexcl;S&iacute; tenemos cobertura en tu zona!</strong>'
+      + '<span class="cob-celeb-sub">Ya puedes iniciar tu pedido</span>'
+      + '<button class="cob-btn cob-celeb-btn" type="button" onclick="scrollToMenu()">Ver el men&uacute; y pedir</button>';
     if (chg) chg.style.display = 'inline-block';
+    /* El confeti se retira solo a los ~3,4 s; se guarda la referencia del
+       elemento para no borrar una celebración nueva si se vuelve a comprobar. */
+    (function(msgEl){
+      var conf = msgEl.querySelector ? msgEl.querySelector('.cob-confetti') : null;
+      setTimeout(function(){ if (conf && conf.parentNode) conf.parentNode.removeChild(conf); }, 3400);
+    })(msg);
   } else if (r.estado === 'invalido') {
     msg.className = 'cob-msg err';
     msg.textContent = 'Escribe un código postal válido de 5 cifras.';
