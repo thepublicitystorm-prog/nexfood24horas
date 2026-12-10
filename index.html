@@ -1321,7 +1321,9 @@ var WA_NUMBER = '34650362108';
    del envío se ve solo al final, en el carrito y en el checkout, como hoy. */
 var NF_COBERTURA_OK = false;
 var NF_COBERTURA_CP = '';
-var NF_COB_LS = 'nf_cobertura_cp';
+/* El CP confirmado vive SOLO en memoria de esta carga de página:
+   al salir y volver a entrar el comprobador empieza vacío (00000) y el
+   cliente debe confirmar su CP de nuevo en esa visita. */
 /* Registro automático de CP sin cobertura (Supabase). PENDIENTE DE VERIFICAR:
    la tabla `cobertura_solicitudes` debe existir en el proyecto Supabase
    (https://ytdnhynunldasumzxckl.supabase.co) con una política RLS que
@@ -1363,27 +1365,6 @@ function nfAplicarCobertura(cp){
   document.body.classList.remove('nf-sin-cobertura');
   var co = document.getElementById('coCP');
   if (co) { co.value = cp; if (typeof nfAlCambiarCP === 'function') nfAlCambiarCP(); }
-  try { localStorage.setItem(NF_COB_LS, cp); } catch (e) {}
-}
-function nfRestaurarCobertura(){
-  var cp = '';
-  try { cp = localStorage.getItem(NF_COB_LS) || ''; } catch (e) {}
-  if (!cp) return;
-  var r = (typeof nfBuscarCP === 'function') ? nfBuscarCP(cp) : null;
-  if (r && r.estado === 'ok') {
-    nfAplicarCobertura(cp);
-    var inp = document.getElementById('cobCP');
-    var form = document.getElementById('cobForm');
-    var msg = document.getElementById('cobMsg');
-    var chg = document.getElementById('cobChange');
-    if (inp) inp.value = cp;
-    if (form) form.style.display = 'none';
-    if (msg) {
-      msg.className = 'cob-msg ok';
-      msg.innerHTML = '&#10003; <strong>&iexcl;Perfecto! Hacemos entrega en tu zona.</strong><br><button class="cob-btn" type="button" onclick="scrollToMenu()">Ver el men&uacute; y pedir</button>';
-    }
-    if (chg) chg.style.display = 'inline-block';
-  }
 }
 function nfComprobarCobertura(){
   var inp = document.getElementById('cobCP');
@@ -1423,7 +1404,6 @@ function nfComprobarCobertura(){
 function nfCambiarCP(){
   NF_COBERTURA_OK = false; NF_COBERTURA_CP = '';
   document.body.classList.add('nf-sin-cobertura');
-  try { localStorage.removeItem(NF_COB_LS); } catch (e) {}
   var form = document.getElementById('cobForm');
   var msg = document.getElementById('cobMsg');
   var nocov = document.getElementById('cobNoCov');
@@ -2416,7 +2396,6 @@ document.addEventListener('DOMContentLoaded', function(){
   bootIntro();
   var cpEl = document.getElementById('coCP');
   if(cpEl) cpEl.addEventListener('input', nfAlCambiarCP);
-  nfRestaurarCobertura();
 });
 
 </script>
