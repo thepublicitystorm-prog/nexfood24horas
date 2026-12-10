@@ -185,6 +185,9 @@ button{border:none;background:none;cursor:pointer;font-family:inherit;-webkit-ta
 @keyframes cobPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 /* Pedido bloqueado hasta confirmar cobertura */
 body.nf-sin-cobertura .pq-add,body.nf-sin-cobertura #cartFab,body.nf-sin-cobertura .btn-checkout{opacity:.45;}
+/* La burbuja flotante de WhatsApp se oculta mientras el comprobador está en
+   pantalla, para no tapar sus botones; reaparece al bajar al menú. */
+body.nf-cob-visible .wafab{opacity:0;pointer-events:none;}
 
 .hscrollhint{position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0.3rem;color:rgba(255,255,255,0.35);font-size:0.65rem;font-family:var(--ff1);letter-spacing:0.18em;text-transform:uppercase;animation:sbounce 2.2s ease-in-out infinite;pointer-events:none;}
 @keyframes sbounce{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(5px);}}
@@ -491,7 +494,7 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
   <div class="con">
     <div class="cob-card" id="cobCard">
       <div class="cob-badge">NF 24 HORAS &middot; ENTREGA A DOMICILIO</div>
-      <h2 class="cob-title">&iquest;Hacemos entrega en tu zona?</h2>
+      <h2 class="cob-title">Comprueba si entregamos en tu casa</h2>
       <p class="cob-sub">Escribe tu c&oacute;digo postal y lo comprobamos en un momento, antes de que empieces tu pedido.</p>
       <div class="cob-form" id="cobForm">
         <input type="text" id="cobCP" placeholder="00000" inputmode="numeric" autocomplete="postal-code" maxlength="5" aria-label="Código postal" onkeydown="if(event.key==='Enter')nfComprobarCobertura()">
@@ -499,10 +502,9 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
       </div>
       <div class="cob-msg" id="cobMsg" role="status" aria-live="polite"></div>
       <div class="cob-nocov" id="cobNoCov" style="display:none;">
-        <p class="cob-nocov-txt">De momento no llegamos a tu zona, pero estamos creciendo. D&eacute;janos tu tel&eacute;fono y te avisamos en cuanto lleguemos.</p>
+        <p class="cob-nocov-txt">No tenemos cobertura en tu zona, pero contacta con nuestro equipo de servicio al cliente para verificarlo.</p>
         <div class="cob-form">
-          <input type="tel" id="cobTel" placeholder="Tu teléfono (opcional)" inputmode="tel" autocomplete="tel" aria-label="Teléfono para avisar" onkeydown="if(event.key==='Enter')nfAvisarSinCobertura()">
-          <button class="cob-btn secondary" type="button" onclick="nfAvisarSinCobertura()">Av&iacute;same cuando llegu&eacute;is</button>
+          <button class="cob-btn secondary" type="button" onclick="nfContactarSinCobertura()"><i class="fab fa-whatsapp"></i> Contactar por WhatsApp</button>
         </div>
       </div>
       <button class="cob-change" id="cobChange" type="button" style="display:none;" onclick="nfCambiarCP()">Cambiar c&oacute;digo postal</button>
@@ -1325,7 +1327,7 @@ var NF_SB_URL = 'https://ytdnhynunldasumzxckl.supabase.co';
 var NF_SB_KEY = 'sb_publishable_x1cOd7IcfLq-t-EggWeTRA_Uak6NlaJ';
 var NF_SB_REG = {};
 function nfRegistrarSinCobertura(cp, telefono, motivo){
-  var key = cp + '|' + (telefono || '');
+  var key = cp + '|' + (telefono || '') + '|' + (motivo || '');
   if (NF_SB_REG[key]) return;
   NF_SB_REG[key] = true;
   try {
@@ -1429,17 +1431,26 @@ function nfCambiarCP(){
   if (chg) chg.style.display = 'none';
   if (inp) { inp.value = ''; if (inp.focus) inp.focus(); }
 }
-function nfAvisarSinCobertura(){
+function nfContactarSinCobertura(){
   var cpEl = document.getElementById('cobCP');
   var cp = NF_COBERTURA_CP || nfNormalizarCP(cpEl ? cpEl.value : '');
-  var telEl = document.getElementById('cobTel');
-  var tel = telEl ? telEl.value.trim() : '';
   if (cp.length !== 5) return;
-  var texto = 'Hola, quiero que me avisen cuando haya cobertura en el código postal ' + cp + '.';
-  if (tel) texto += ' Mi teléfono es ' + tel + '.';
-  nfRegistrarSinCobertura(cp, tel || null, 'aviso-whatsapp');
+  var texto = 'Hola, mi código postal es ' + cp + ' y parece que no tienen cobertura. ¿Me lo puedes confirmar, por favor?';
+  nfRegistrarSinCobertura(cp, null, 'contacto-whatsapp');
   window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(texto), '_blank');
 }
+
+/* Ocultar la burbuja flotante de WhatsApp mientras el comprobador está en
+   pantalla, para que no tape sus botones; reaparece al bajar al menú. */
+(function nfOcultarWafabEnComprobador(){
+  if (typeof document === 'undefined' || !document.getElementById) return;
+  var sec = document.getElementById('cobertura');
+  if (!sec || typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function(entries){
+    document.body.classList.toggle('nf-cob-visible', !!entries[0].isIntersecting);
+  }, {threshold: 0.15});
+  io.observe(sec);
+})();
 
 
 /* ════════════════════════════════════════════
