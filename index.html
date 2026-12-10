@@ -157,6 +157,35 @@ button{border:none;background:none;cursor:pointer;font-family:inherit;-webkit-ta
 .hero-cta{display:inline-flex;align-items:center;gap:0.55rem;background:linear-gradient(135deg,var(--red),#d40400);color:#fff;font-family:var(--ff1);font-weight:800;font-size:0.92rem;padding:0.95rem 2rem;border-radius:50px;box-shadow:0 8px 24px rgba(184,3,0,0.4);transition:var(--tr);cursor:pointer;}
 .hero-cta:hover{transform:scale(1.05);}
 .hero-cta.secondary{background:rgba(255,255,255,0.12);border:1.5px solid rgba(255,255,255,0.3);box-shadow:none;}
+/* ── COMPROBADOR DE COBERTURA (PASO 1: ANTES DE PEDIR) ── */
+#cobertura{padding:calc(var(--nav-h) + 1.2rem) 0 2.2rem;background:var(--bg);}
+#cobertura .con{max-width:760px;}
+.cob-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-xl);box-shadow:0 18px 50px rgba(10,10,18,0.12);padding:clamp(1.4rem,4vw,2.4rem);text-align:center;}
+.cob-badge{display:inline-block;font-family:var(--ff1);font-size:.68rem;font-weight:800;letter-spacing:.16em;color:var(--red);background:rgba(184,3,0,.08);border:1px solid rgba(184,3,0,.18);padding:.4rem .9rem;border-radius:50px;margin-bottom:1rem;}
+.cob-title{font-family:var(--ff1);font-weight:800;font-size:clamp(1.4rem,4.5vw,2rem);color:var(--text);margin:0 0 .5rem;}
+.cob-sub{font-family:var(--ff2);color:var(--text-soft);margin:0 0 1.3rem;font-size:.98rem;}
+.cob-form{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;}
+.cob-form input{font-family:var(--ff1);font-weight:700;font-size:1.15rem;text-align:center;letter-spacing:.25em;width:11rem;max-width:100%;padding:.9rem 1rem;border:2px solid var(--border);border-radius:14px;background:var(--bg);color:var(--text);outline:none;transition:var(--tr);}
+.cob-form input:focus{border-color:var(--red);box-shadow:0 0 0 4px rgba(184,3,0,.12);}
+.cob-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:linear-gradient(135deg,var(--red),#d40400);color:#fff;font-family:var(--ff1);font-weight:800;font-size:.92rem;padding:.95rem 1.8rem;border:none;border-radius:50px;box-shadow:0 8px 24px rgba(184,3,0,.35);cursor:pointer;transition:var(--tr);}
+.cob-btn:hover{transform:scale(1.04);}
+.cob-btn.secondary{background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 8px 24px rgba(21,128,61,.35);}
+.cob-msg{margin-top:1.1rem;font-family:var(--ff2);font-size:1rem;min-height:1.4em;}
+.cob-msg.err{color:#B91C1C;font-weight:600;}
+.cob-msg.ok{color:#15803d;}
+.cob-msg.ok .cob-btn{margin-top:.9rem;}
+.cob-msg.nocov{color:#92400e;font-weight:600;}
+.cob-nocov{margin-top:.4rem;}
+.cob-nocov-txt{color:var(--text-soft);font-size:.95rem;margin:.2rem 0 1rem;}
+.cob-nocov .cob-form input{letter-spacing:normal;font-size:1rem;text-align:left;width:13rem;}
+.cob-change{margin-top:1rem;background:none;border:none;color:var(--text-soft);font-family:var(--ff2);font-size:.85rem;text-decoration:underline;cursor:pointer;}
+.cob-shake{animation:cobShake .45s ease-in-out;}
+@keyframes cobShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.cob-pop{animation:cobPop .45s cubic-bezier(.34,1.56,.64,1);}
+@keyframes cobPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+/* Pedido bloqueado hasta confirmar cobertura */
+body.nf-sin-cobertura .pq-add,body.nf-sin-cobertura #cartFab,body.nf-sin-cobertura .btn-checkout{opacity:.45;}
+
 .hscrollhint{position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0.3rem;color:rgba(255,255,255,0.35);font-size:0.65rem;font-family:var(--ff1);letter-spacing:0.18em;text-transform:uppercase;animation:sbounce 2.2s ease-in-out infinite;pointer-events:none;}
 @keyframes sbounce{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(5px);}}
 
@@ -407,7 +436,7 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
 .swiper-slide{flex-shrink:0;}
 </style>
 </head>
-<body>
+<body class="nf-sin-cobertura">
 
 <!-- ═══ INTRO ═══ -->
 <div id="intro" role="dialog" aria-modal="true" aria-label="Presentación NF 24 HORAS">
@@ -455,6 +484,31 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
   <a class="mlink" onclick="document.getElementById('muyPronto').scrollIntoView({behavior:'smooth'});closeMob()"><span>🚀</span> Próximamente</a>
   <a class="mlink" href="https://wa.me/34650362108" target="_blank" rel="noopener" onclick="closeMob()"><span>💬</span> Contactar por WhatsApp</a>
 </div>
+
+
+<!-- ═══ COMPROBADOR DE COBERTURA (PASO 1: ANTES DE PEDIR) ═══ -->
+<section id="cobertura" aria-label="Comprobar cobertura de entrega">
+  <div class="con">
+    <div class="cob-card" id="cobCard">
+      <div class="cob-badge">NF 24 HORAS &middot; ENTREGA A DOMICILIO</div>
+      <h2 class="cob-title">&iquest;Hacemos entrega en tu zona?</h2>
+      <p class="cob-sub">Escribe tu c&oacute;digo postal y lo comprobamos en un momento, antes de que empieces tu pedido.</p>
+      <div class="cob-form" id="cobForm">
+        <input type="text" id="cobCP" placeholder="28021" inputmode="numeric" autocomplete="postal-code" maxlength="5" aria-label="Código postal" onkeydown="if(event.key==='Enter')nfComprobarCobertura()">
+        <button class="cob-btn" id="cobBtn" type="button" onclick="nfComprobarCobertura()">Comprobar cobertura</button>
+      </div>
+      <div class="cob-msg" id="cobMsg" role="status" aria-live="polite"></div>
+      <div class="cob-nocov" id="cobNoCov" style="display:none;">
+        <p class="cob-nocov-txt">De momento no llegamos a tu zona, pero estamos creciendo. D&eacute;janos tu tel&eacute;fono y te avisamos en cuanto lleguemos.</p>
+        <div class="cob-form">
+          <input type="tel" id="cobTel" placeholder="Tu teléfono (opcional)" inputmode="tel" autocomplete="tel" aria-label="Teléfono para avisar" onkeydown="if(event.key==='Enter')nfAvisarSinCobertura()">
+          <button class="cob-btn secondary" type="button" onclick="nfAvisarSinCobertura()">Av&iacute;same cuando llegu&eacute;is</button>
+        </div>
+      </div>
+      <button class="cob-change" id="cobChange" type="button" style="display:none;" onclick="nfCambiarCP()">Cambiar c&oacute;digo postal</button>
+    </div>
+  </div>
+</section>
 
 <!-- ═══ HERO ═══ -->
 <section id="hero" aria-label="Portada">
@@ -1255,6 +1309,138 @@ function nfAlCambiarCP(){
 }
 
 var WA_NUMBER = '34650362108';
+/* ── COMPROBADOR DE COBERTURA (PASO 1: ANTES DE PEDIR) ── */
+/* El cliente confirma su CP antes de pedir. En este paso NO se muestra
+   ningún precio, cocina ni tarifa: solo si hay cobertura o no. El precio
+   del envío se ve solo al final, en el carrito y en el checkout, como hoy. */
+var NF_COBERTURA_OK = false;
+var NF_COBERTURA_CP = '';
+var NF_COB_LS = 'nf_cobertura_cp';
+/* Registro automático de CP sin cobertura (Supabase). PENDIENTE DE VERIFICAR:
+   la tabla `cobertura_solicitudes` debe existir en el proyecto Supabase
+   (https://ytdnhynunldasumzxckl.supabase.co) con una política RLS que
+   permita INSERT anónimo; sin esa tabla el registro silencioso falla y
+   el botón de WhatsApp es el registro que funciona. Ver informe de pruebas. */
+var NF_SB_URL = 'https://ytdnhynunldasumzxckl.supabase.co';
+var NF_SB_KEY = 'sb_publishable_x1cOd7IcfLq-t-EggWeTRA_Uak6NlaJ';
+var NF_SB_REG = {};
+function nfRegistrarSinCobertura(cp, telefono, motivo){
+  var key = cp + '|' + (telefono || '');
+  if (NF_SB_REG[key]) return;
+  NF_SB_REG[key] = true;
+  try {
+    fetch(NF_SB_URL + '/rest/v1/cobertura_solicitudes', {
+      method: 'POST',
+      headers: {'apikey': NF_SB_KEY, 'Authorization': 'Bearer ' + NF_SB_KEY,
+        'Content-Type': 'application/json', 'Prefer': 'return=minimal'},
+      body: JSON.stringify({ cp: cp, telefono: telefono || null,
+        fecha_hora: new Date().toISOString(), motivo: motivo || 'no-registrado',
+        origen: 'comprobador-cobertura' })
+    }).catch(function(){});
+  } catch (e) {}
+}
+function nfCoberturaConfirmada(){ return NF_COBERTURA_OK; }
+function nfPedirCobertura(){
+  var sec = document.getElementById('cobertura');
+  if (sec && sec.scrollIntoView) sec.scrollIntoView({behavior:'smooth', block:'center'});
+  var card = document.getElementById('cobCard');
+  if (card && card.classList) {
+    card.classList.remove('cob-shake');
+    void card.offsetWidth;
+    card.classList.add('cob-shake');
+  }
+  var inp = document.getElementById('cobCP');
+  if (inp && inp.focus) inp.focus();
+}
+function nfAplicarCobertura(cp){
+  NF_COBERTURA_OK = true; NF_COBERTURA_CP = cp;
+  document.body.classList.remove('nf-sin-cobertura');
+  var co = document.getElementById('coCP');
+  if (co) { co.value = cp; if (typeof nfAlCambiarCP === 'function') nfAlCambiarCP(); }
+  try { localStorage.setItem(NF_COB_LS, cp); } catch (e) {}
+}
+function nfRestaurarCobertura(){
+  var cp = '';
+  try { cp = localStorage.getItem(NF_COB_LS) || ''; } catch (e) {}
+  if (!cp) return;
+  var r = (typeof nfBuscarCP === 'function') ? nfBuscarCP(cp) : null;
+  if (r && r.estado === 'ok') {
+    nfAplicarCobertura(cp);
+    var inp = document.getElementById('cobCP');
+    var form = document.getElementById('cobForm');
+    var msg = document.getElementById('cobMsg');
+    var chg = document.getElementById('cobChange');
+    if (inp) inp.value = cp;
+    if (form) form.style.display = 'none';
+    if (msg) {
+      msg.className = 'cob-msg ok';
+      msg.innerHTML = '&#10003; <strong>&iexcl;Perfecto! Hacemos entrega en tu zona.</strong><br><button class="cob-btn" type="button" onclick="scrollToMenu()">Ver el men&uacute; y pedir</button>';
+    }
+    if (chg) chg.style.display = 'inline-block';
+  }
+}
+function nfComprobarCobertura(){
+  var inp = document.getElementById('cobCP');
+  var msg = document.getElementById('cobMsg');
+  var nocov = document.getElementById('cobNoCov');
+  var form = document.getElementById('cobForm');
+  var chg = document.getElementById('cobChange');
+  if (!inp || !msg) return;
+  var cp = nfNormalizarCP(inp.value);
+  if (nocov) nocov.style.display = 'none';
+  if (chg) chg.style.display = 'none';
+  if (cp.length !== 5) {
+    msg.className = 'cob-msg err';
+    msg.textContent = 'Escribe un código postal válido de 5 cifras.';
+    return;
+  }
+  var r = nfBuscarCP(cp);
+  if (r.estado === 'ok') {
+    nfAplicarCobertura(cp);
+    if (form) form.style.display = 'none';
+    msg.className = 'cob-msg ok';
+    msg.innerHTML = '&#10003; <strong>&iexcl;Perfecto! Hacemos entrega en tu zona.</strong><br><button class="cob-btn" type="button" onclick="scrollToMenu()">Ver el men&uacute; y pedir</button>';
+    if (chg) chg.style.display = 'inline-block';
+  } else if (r.estado === 'invalido') {
+    msg.className = 'cob-msg err';
+    msg.textContent = 'Escribe un código postal válido de 5 cifras.';
+  } else {
+    /* Sin cobertura (no registrado o ambiguo): no se muestra ningún precio. */
+    if (form) form.style.display = 'none';
+    msg.className = 'cob-msg nocov';
+    msg.textContent = 'De momento no llegamos a tu zona.';
+    if (nocov) nocov.style.display = 'block';
+    if (chg) chg.style.display = 'inline-block';
+    nfRegistrarSinCobertura(cp, null, r.estado === 'ambiguo' ? 'ambiguo' : 'no-registrado');
+  }
+}
+function nfCambiarCP(){
+  NF_COBERTURA_OK = false; NF_COBERTURA_CP = '';
+  document.body.classList.add('nf-sin-cobertura');
+  try { localStorage.removeItem(NF_COB_LS); } catch (e) {}
+  var form = document.getElementById('cobForm');
+  var msg = document.getElementById('cobMsg');
+  var nocov = document.getElementById('cobNoCov');
+  var chg = document.getElementById('cobChange');
+  var inp = document.getElementById('cobCP');
+  if (form) form.style.display = 'flex';
+  if (msg) { msg.className = 'cob-msg'; msg.textContent = ''; }
+  if (nocov) nocov.style.display = 'none';
+  if (chg) chg.style.display = 'none';
+  if (inp) { inp.value = ''; if (inp.focus) inp.focus(); }
+}
+function nfAvisarSinCobertura(){
+  var cpEl = document.getElementById('cobCP');
+  var cp = NF_COBERTURA_CP || nfNormalizarCP(cpEl ? cpEl.value : '');
+  var telEl = document.getElementById('cobTel');
+  var tel = telEl ? telEl.value.trim() : '';
+  if (cp.length !== 5) return;
+  var texto = 'Hola, quiero que me avisen cuando haya cobertura en el código postal ' + cp + '.';
+  if (tel) texto += ' Mi teléfono es ' + tel + '.';
+  nfRegistrarSinCobertura(cp, tel || null, 'aviso-whatsapp');
+  window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(texto), '_blank');
+}
+
 
 /* ════════════════════════════════════════════
    ESTADO GLOBAL
@@ -1380,6 +1566,7 @@ function setQty(id, qty){
   renderCartPanel();
 }
 function incQty(id){
+  if(!nfCoberturaConfirmada()){ nfPedirCobertura(); return; }
   cart[id]=(cart[id]||0)+1;
   pClick();
   updateCartUI();
@@ -1439,6 +1626,7 @@ function refreshProductCardQty(id){
    CARRITO — PANEL LATERAL
    ════════════════════════════════════════════ */
 function openCart(){
+  if(!nfCoberturaConfirmada()){ nfPedirCobertura(); return; }
   document.getElementById('cartPanel').classList.add('open');
   document.getElementById('cartOverlay').classList.add('show');
   renderCartPanel();
@@ -1666,6 +1854,7 @@ function renderMenuSections(){
    CHECKOUT — formulario + WhatsApp
    ════════════════════════════════════════════ */
 function openCheckout(){
+  if(!nfCoberturaConfirmada()){ nfPedirCobertura(); return; }
   if(cartCount()===0){ alert('Tu carrito está vacío. Agrega productos antes de continuar.'); return; }
   closeCart();
   document.getElementById('checkoutModal').classList.add('show');
@@ -2204,6 +2393,7 @@ document.addEventListener('DOMContentLoaded', function(){
   bootIntro();
   var cpEl = document.getElementById('coCP');
   if(cpEl) cpEl.addEventListener('input', nfAlCambiarCP);
+  nfRestaurarCobertura();
 });
 
 </script>
