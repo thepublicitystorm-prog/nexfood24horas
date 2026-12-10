@@ -720,6 +720,10 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
         <input type="text" id="coDireccion" placeholder="Calle, número, piso" autocomplete="street-address">
       </div>
       <div class="co-form-group">
+        <label for="coAcceso">PISO, ESCALERA Y PUERTA</label>
+        <input type="text" id="coAcceso" placeholder="Ej: 3º B, escalera A, portal 2" autocomplete="address-line2">
+      </div>
+      <div class="co-form-group">
         <label for="coCP">Código Postal</label>
         <input type="text" id="coCP" placeholder="00000" inputmode="numeric" autocomplete="postal-code">
         <div id="coCPWarn" style="display:none;color:#B91C1C;font-size:13px;font-weight:600;margin-top:6px;"></div>
@@ -1917,7 +1921,7 @@ function ticketWrap(text, width){
   return out.length ? out : [''];
 }
 
-function generateOrderPDF(nombre,direccion,cp,telefono,pago,notas,items,sub,dom,total,tk){
+function generateOrderPDF(nombre,direccion,acceso,cp,telefono,pago,notas,items,sub,dom,total,tk){
   try{
     var jsPDFLib = window.jspdf ? window.jspdf.jsPDF : null;
     if(!jsPDFLib){ console.warn('jsPDF no disponible'); return false; }
@@ -1954,6 +1958,11 @@ function generateOrderPDF(nombre,direccion,cp,telefono,pago,notas,items,sub,dom,
     add();
     add('Dirección:');
     ticketWrap(direccion, Math.floor(COLS / 2) - 1).forEach(function(ln){
+      add(ln, 'b', 'l', Math.min(BASE * 2, fitPt(ln.length)));      /* 2 veces más grande */
+    });
+    add();
+    add('Piso, escalera y puerta:');
+    ticketWrap(acceso, Math.floor(COLS / 2) - 1).forEach(function(ln){
       add(ln, 'b', 'l', Math.min(BASE * 2, fitPt(ln.length)));      /* 2 veces más grande */
     });
     add();
@@ -2039,13 +2048,15 @@ function generateOrderPDF(nombre,direccion,cp,telefono,pago,notas,items,sub,dom,
 function sendOrderWhatsApp(){
   var nombre = document.getElementById('coNombre').value.trim();
   var direccion = document.getElementById('coDireccion').value.trim();
+  var acceso = document.getElementById('coAcceso').value.trim();
+  var accesoTxt = acceso;
   var cp = document.getElementById('coCP').value.trim();
   var telefono = document.getElementById('coTelefono').value.trim();
   var pago = document.getElementById('coPago').value;
   var notas = document.getElementById('coNotas').value.trim();
 
-  if(!nombre || !direccion || !cp || !telefono){
-    alert('Por favor completa nombre, direccion, codigo postal y telefono.');
+  if(!nombre || !direccion || !acceso || !cp || !telefono){
+    alert('Por favor completa nombre, direccion, piso, escalera y puerta, codigo postal y telefono.');
     return;
   }
   if(!pago){
@@ -2067,6 +2078,7 @@ function sendOrderWhatsApp(){
   lines.push('');
   lines.push('👤 *Cliente:* ' + nombre);
   lines.push('📍 *Direccion:* ' + direccion);
+  lines.push('🚪 *Acceso:* ' + accesoTxt);
   lines.push('📮 *Codigo Postal:* ' + cp);
   lines.push('📱 *Telefono:* ' + telefono);
   lines.push('💳 *Pago:* ' + pago);
@@ -2110,7 +2122,7 @@ function sendOrderWhatsApp(){
     items: Object.keys(cart).map(function(id){ return {id:parseInt(id), qty:cart[id]}; })
   });
 
-  var pdfOk = generateOrderPDF(nombre,direccion,cp,telefono,pago,notas,pdfItems,sub,dom,total,tk);
+  var pdfOk = generateOrderPDF(nombre,direccion,accesoTxt,cp,telefono,pago,notas,pdfItems,sub,dom,total,tk);
   /* El mensaje lleva siempre el resumen del pedido; el PDF es solo el comprobante del cliente. */
   var message = lines.join('\n');
   pendingWaUrl = 'https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(message);
