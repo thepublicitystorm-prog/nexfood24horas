@@ -196,7 +196,11 @@ button{border:none;background:none;cursor:pointer;font-family:inherit;-webkit-ta
 @keyframes cobDraw{to{stroke-dashoffset:0;}}
 .cob-celeb-title{display:block;font-family:var(--ff1);font-weight:800;font-size:clamp(1.25rem,4.5vw,1.6rem);color:#15803d;line-height:1.25;animation:cobPop .45s cubic-bezier(.34,1.56,.64,1) .15s both;}
 [data-theme="dark"] .cob-celeb-title{color:#4ade80;}
-.cob-celeb-sub{display:block;font-family:var(--ff2);color:var(--text-soft);margin:.45rem 0 .9rem;font-size:1rem;animation:cobPop .45s cubic-bezier(.34,1.56,.64,1) .3s both;}
+.cob-celeb-sub{display:block;font-family:var(--ff2);color:var(--text-soft);margin:.45rem 0 .9rem;font-size:1rem;animation:cobPop .45s cubic-bezier(.34,1.56,.64,1) .3s both,cobSubPulse 1.6s ease-in-out 1s infinite;}
+/* El texto "Ya puedes iniciar tu pedido" entra y luego palpita suave para
+   que el cliente vea que ya puede pedir. Con movimiento reducido no se mueve
+   (ver la regla de prefers-reduced-motion más abajo). */
+@keyframes cobSubPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
 .cob-celeb-btn{animation:cobBtnPulse 1.7s ease-in-out .5s 3;}
 @keyframes cobBtnPulse{0%,100%{transform:scale(1);box-shadow:0 8px 24px rgba(184,3,0,.35);}50%{transform:scale(1.06);box-shadow:0 8px 30px rgba(184,3,0,.55);}}
 @media (prefers-reduced-motion: reduce){
@@ -1389,6 +1393,35 @@ function nfAplicarCobertura(cp){
   var co = document.getElementById('coCP');
   if (co) { co.value = cp; if (typeof nfAlCambiarCP === 'function') nfAlCambiarCP(); }
 }
+/* Sonido corto y alegre al confirmar la cobertura: tres notas ascendentes
+   (Do5-Mi5-Sol5) generadas con Web Audio, sin archivo ni red. Se toca desde
+   el gesto del cliente (el tap en "Comprobar cobertura"), por eso el
+   navegador lo permite. Dura ~0,7 s y suena una sola vez por celebración.
+   Si el audio no está disponible o falla, no pasa nada: la celebración
+   sale igual, sin sonido. */
+function nfSonidoCobertura(){
+  try{
+    var AC = (typeof window !== 'undefined') ? (window.AudioContext || window.webkitAudioContext) : null;
+    if (!AC) return;
+    var ctx = new AC();
+    if (ctx.resume) { var rp = ctx.resume(); if (rp && rp.catch) rp.catch(function(){}); }
+    var notas = [523.25, 659.25, 783.99]; /* Do5, Mi5, Sol5 */
+    var t0 = ctx.currentTime + 0.02;
+    for (var i = 0; i < notas.length; i++) {
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = notas[i];
+      var t = t0 + i * 0.13;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.15, t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t); osc.stop(t + 0.3);
+    }
+    setTimeout(function(){ try{ if (ctx.close) ctx.close(); }catch(e){} }, 1100);
+  }catch(e){ /* Sin sonido: la celebración sigue igual. */ }
+}
 /* Confeti corto (verde y dorado) para celebrar la cobertura confirmada.
    Son piezas <i> con posiciones y tiempos aleatorios; caen solo sobre la
    parte superior del mensaje y se desvanecen solas. Con movimiento
@@ -1436,6 +1469,7 @@ function nfComprobarCobertura(){
       + '<strong class="cob-celeb-title">&iexcl;Excelente! &iexcl;S&iacute; tenemos cobertura en tu zona!</strong>'
       + '<span class="cob-celeb-sub">Ya puedes iniciar tu pedido</span>'
       + '<button class="cob-btn cob-celeb-btn" type="button" onclick="scrollToMenu()">Ver el men&uacute; y pedir</button>';
+    nfSonidoCobertura();
     if (chg) chg.style.display = 'inline-block';
     /* El confeti se retira solo a los ~3,4 s; se guarda la referencia del
        elemento para no borrar una celebración nueva si se vuelve a comprobar. */
