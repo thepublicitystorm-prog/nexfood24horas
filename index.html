@@ -534,6 +534,19 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
 #grupo-refrescos{background:#eef6ff}
 #grupo-postres{background:#fdf0ff}
 #grupo-extras{background:#f4f6f8}
+
+.pcard{cursor:pointer}.btn-add{background:var(--red);color:#fff;border:0;border-radius:999px;padding:.55rem 1rem;font-weight:900;cursor:pointer}
+#productSheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:12000;display:none;align-items:flex-end;justify-content:center}
+#productSheet.show{display:flex}.ps-box{background:#fff;width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:1.1rem}
+.ps-hero{height:190px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:5rem;position:relative;overflow:hidden}
+.ps-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ps-close{position:absolute;top:.7rem;right:.7rem;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:#fff;font-size:1.2rem;font-weight:900}
+.ps-title{font-size:1.35rem;font-weight:900;margin:.9rem 0 .3rem}.ps-desc{color:#666;line-height:1.45}
+.ps-extras{margin:1rem 0}.ps-extra{display:flex;align-items:center;gap:.65rem;padding:.65rem 0;border-bottom:1px solid #f0e6e6}
+.ps-extra label{flex:1;font-weight:700}.ps-foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:1rem}
+.ps-add{flex:1;background:var(--red);color:#fff;border:0;border-radius:999px;padding:.9rem;font-weight:900;font-size:1rem;cursor:pointer}
+.cart-suggest{margin:.8rem;padding:.85rem;border-radius:14px;background:#eef6ff;display:flex;align-items:center;gap:.7rem}
+.cart-suggest button{background:var(--red);color:#fff;border:0;border-radius:999px;padding:.5rem .85rem;font-weight:900;cursor:pointer}
 </style>
 </head>
 <body class="nf-sin-cobertura nf-bloqueado">
@@ -804,6 +817,7 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
   </div>
 </div>
 
+<div id="productSheet" onclick="if(event.target===this)nfCerrarFicha()"><div class="ps-box" id="productSheetBox"></div></div>
 <!-- ═══ CHECKOUT MODAL ═══ -->
 <div id="checkoutModal">
   <div class="co-box">
@@ -1858,7 +1872,7 @@ function updateCartUI(){
 function refreshProductCardQty(id){
   var qty = cart[id]||0;
   document.querySelectorAll('.pcard-qty[data-id="'+id+'"]').forEach(function(el){
-    var num=el.querySelector('.pq-num'); if(num) num.textContent=qty;
+    el.innerHTML = qty===0 ? '<button class="btn-add" onclick="event.stopPropagation();incQty('+id+')">Añadir</button>' : '<button class="pq-btn" onclick="event.stopPropagation();decQty('+id+')">−</button><span class="pq-num">'+qty+'</span><button class="pq-btn pq-add" onclick="event.stopPropagation();incQty('+id+')">+</button>';
     var card=el.closest('.pcard'); if(card) card.classList.toggle('in-cart', qty>0);
   });
   document.querySelectorAll('.list-row[data-id="'+id+'"]').forEach(function(row){
@@ -1912,6 +1926,11 @@ function renderCartPanel(){
       '<button class="ci-del" onclick="removeFromCart('+id+')" aria-label="Eliminar">×</button>'+
     '</div>';
   });
+  var hasDrink = ids.some(function(idStr){ var p=getProduct(parseInt(idStr)); return p && p.cat==='REFRESCOS'; });
+  if(!hasDrink){
+    var drink = PRODUCTS.find(function(p){ return p.cat==='REFRESCOS' && /COCA COLA ORIGINAL/i.test(p.nombre); }) || PRODUCTS.find(function(p){ return p.cat==='REFRESCOS'; });
+    if(drink) html += '<div class="cart-suggest"><span style="font-size:1.4rem">'+drink.emoji+'</span><div style="flex:1"><strong>¿Añades una bebida?</strong><div>'+drink.nombre+' · '+fmt(drink.precio)+'</div></div><button onclick="incQty('+drink.id+')">Añadir</button></div>';
+  }
   body.innerHTML = html;
 
   var sub = cartSubtotal();
@@ -1971,6 +1990,32 @@ function renderAlcoholSection(){
     try{ alcoholSwiperInstances.push(new Swiper('#asw'+gi,{slidesPerView:'auto',spaceBetween:14,freeMode:true,grabCursor:true})); }catch(e){}
   });
 }
+
+var NF_FICHA_ID=null;
+function nfExtrasPara(p){
+  var extras=PRODUCTS.filter(function(x){return x.cat==='EXTRAS';});
+  var pref=/PATATA|AROS|QUESO|GUACAMOLE|SALSA/i;
+  return extras.sort(function(a,b){return (pref.test(b.nombre)?1:0)-(pref.test(a.nombre)?1:0);}).slice(0,6);
+}
+function nfAbrirFicha(id,ev){
+  if(ev && ev.target.closest('button')) return;
+  var p=getProduct(id); if(!p) return;
+  NF_FICHA_ID=id;
+  var extras=nfExtrasPara(p);
+  document.getElementById('productSheetBox').innerHTML=
+    '<div class="ps-hero" style="background:linear-gradient(135deg,'+p.color+','+p.color2+')">'+(PHOTO_MAP[p.cat]?'<img src="https://images.unsplash.com/photo-'+PHOTO_MAP[p.cat]+'?w=800&q=75&fm=webp&fit=crop&auto=format" onerror="this.style.display=\'none\'">':'')+'<span>'+p.emoji+'</span><button class="ps-close" onclick="nfCerrarFicha()">×</button></div>'+
+    '<div class="ps-title">'+p.nombre+'</div><div class="ps-desc">'+(p.desc||p.catLabel+' · '+p.time+' min')+'</div>'+
+    '<div class="ps-extras"><strong>Añade un extra</strong>'+extras.map(function(x){return '<div class="ps-extra"><input type="checkbox" class="ps-extra-check" value="'+x.id+'"><label>'+x.emoji+' '+x.nombre+'</label><strong>'+fmt(x.precio)+'</strong></div>';}).join('')+'</div>'+
+    '<div class="ps-foot"><strong style="font-size:1.25rem">'+fmt(p.precio)+'</strong><button class="ps-add" onclick="nfAnadirDesdeFicha()">Añadir al pedido</button></div>';
+  document.getElementById('productSheet').classList.add('show');
+}
+function nfCerrarFicha(){ document.getElementById('productSheet').classList.remove('show'); }
+function nfAnadirDesdeFicha(){
+  if(NF_FICHA_ID==null) return;
+  incQty(NF_FICHA_ID);
+  document.querySelectorAll('.ps-extra-check:checked').forEach(function(c){ incQty(parseInt(c.value)); });
+  nfCerrarFicha();
+}
 function initSearch(){
   var input = document.getElementById('menuSearch');
   if(!input) return;
@@ -1979,7 +2024,7 @@ function initSearch(){
     var dropdown = document.getElementById('searchResults');
     if(q.length<2){ dropdown.classList.remove('show'); dropdown.innerHTML=''; return; }
     var results = PRODUCTS.filter(function(p){
-      return p.nombre.indexOf(q)>=0 && !nfEsAlcohol(p);
+      var hay=(p.nombre+' '+(p.desc||'')+' '+p.catLabel).toUpperCase(); return hay.indexOf(q)>=0 && !nfEsAlcohol(p);
     }).slice(0,8);
     if(results.length===0){
       dropdown.innerHTML = '<div class="sr-empty">Sin resultados para "'+input.value+'"</div>';
@@ -2083,7 +2128,7 @@ function productCardHTML(p){
   var isFav = !!favorites[p.id];
   var tagHtml = p.tag ? '<span class="pcard-tag pcard-tag-'+p.tag+'">'+tagLabel(p.tag)+'</span>' : '';
   return '<div class="swiper-slide" style="width:clamp(210px,55vw,250px);height:auto">'+
-    '<article class="pcard'+(qty>0?' in-cart':'')+'" data-id="'+p.id+'">'+
+     '<article class="pcard'+(qty>0?' in-cart':'')+'" data-id="'+p.id+'" onclick="nfAbrirFicha('+p.id+',event)">'+
       '<div class="pcard-img" style="background:linear-gradient(135deg,'+p.color+','+p.color2+')">'+
         (PHOTO_MAP[p.cat] ? '<img class="pcard-photo" src="https://images.unsplash.com/photo-'+PHOTO_MAP[p.cat]+'?w=600&q=75&fm=webp&fit=crop&auto=format" loading="lazy" onerror="this.style.display=&apos;none&apos;">' : '')+
         '<div class="pcard-emoji">'+p.emoji+'</div>'+
@@ -2097,9 +2142,8 @@ function productCardHTML(p){
         '<div class="pcard-foot">'+
           '<span class="pcard-price">'+fmt(p.precio)+'</span>'+
           '<div class="pcard-qty" data-id="'+p.id+'">'+
-            '<button class="pq-btn" onclick="decQty('+p.id+')">−</button>'+
-            '<span class="pq-num">'+qty+'</span>'+
-            '<button class="pq-btn pq-add" onclick="incQty('+p.id+')">+</button>'+
+            (qty===0 ? '<button class="btn-add" onclick="event.stopPropagation();incQty('+p.id+')">Añadir</button>' :
+            '<button class="pq-btn" onclick="event.stopPropagation();decQty('+p.id+')">−</button><span class="pq-num">'+qty+'</span><button class="pq-btn pq-add" onclick="event.stopPropagation();incQty('+p.id+')">+</button>')+
           '</div>'+
         '</div>'+
       '</div>'+
