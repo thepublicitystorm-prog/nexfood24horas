@@ -2166,6 +2166,8 @@ function renderCheckoutSummary(){
       var opt=document.createElement('option'); opt.value=p.nombre; opt.textContent=p.nombre; pizzaAlt.appendChild(opt);
     });
   }
+  var cartProducts = Object.keys(cart).map(function(idStr){ return getProduct(parseInt(idStr)); }).filter(Boolean);
+  [['coPescadoAltGroup', cartProducts.some(function(p){ return p.cat==='PESCADOS'; })],['coYucaAltGroup', cartProducts.some(function(p){ return /YUCA/i.test(p.nombre); })],['coRefrescoAltGroup', cartProducts.some(function(p){ return p.cat==='REFRESCOS'; })],['coAlcoholAltGroup', cartProducts.some(function(p){ return nfEsAlcohol(p); })]].forEach(function(pair){ var el=document.getElementById(pair[0]); if(el) el.style.display = pair[1] ? 'block' : 'none'; });
   var ageBox = document.getElementById('ageCheckRow');
   if(ageBox) ageBox.style.display = cartHasRegulated() ? 'flex' : 'none';
 }
