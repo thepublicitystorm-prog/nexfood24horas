@@ -2026,7 +2026,7 @@ function nfAbrirFicha(id,ev){
   document.getElementById('productSheetBox').innerHTML=
     '<div class="ps-hero" style="background:linear-gradient(135deg,'+p.color+','+p.color2+')">'+(PHOTO_MAP[p.cat]?'<img src="https://images.unsplash.com/photo-'+PHOTO_MAP[p.cat]+'?w=800&q=75&fm=webp&fit=crop&auto=format" onerror="this.style.display=\'none\'">':'')+'<span>'+p.emoji+'</span><button class="ps-close" onclick="nfCerrarFicha()">×</button></div>'+
      '<div class="ps-title">'+p.nombre+'</div><div class="ps-desc">'+nfDescripcionProducto(p)+'</div>'+
-    '<div class="ps-extras"><strong>Añade un extra</strong>'+extras.map(function(x){return '<div class="ps-extra"><input type="checkbox" class="ps-extra-check" value="'+x.id+'"><label>'+x.emoji+' '+x.nombre+'</label><strong>'+fmt(x.precio)+'</strong></div>';}).join('')+'</div>'+
+    '<div class="ps-extras"><strong>Añade un extra</strong>'+extras.map(function(x){return '<div class="ps-extra"><input type="checkbox" class="ps-extra-check" onchange="nfActualizarPrecioFicha()" value="'+x.id+'"><label>'+x.emoji+' '+x.nombre+'</label><strong>'+fmt(x.precio)+'</strong></div>';}).join('')+'</div>'+
      '<div class="ps-foot"><strong id="psTotal" style="font-size:1.25rem">'+fmt(p.precio)+'</strong><button id="psAddBtn" class="ps-add" onclick="nfAnadirDesdeFicha()">Añadir al pedido · '+fmt(p.precio)+'</button></div>';
   document.getElementById('productSheet').classList.add('show');
 }
@@ -2052,7 +2052,7 @@ function initSearch(){
       if(/PICANTE|JALAPE|MEXICANA|CALABRESE/.test(hay)) extra+=' PICANTE';
       if(/TERNERA|CARNE|LOMO|SOLOMILLO/.test(hay)) extra+=' CARNE TERNERA';
       return (hay+extra).indexOf(q)>=0 && !nfEsAlcohol(p);
-    }).slice(0,8);
+    }).sort(function(a,b){ var rank=function(p){ return p.cat==="QUESADILLA"?0:p.cat==="PIZZA"?1:p.cat==="BURGER"?2:3; }; return rank(a)-rank(b); }).slice(0,20);
     if(results.length===0){
       dropdown.innerHTML = '<div class="sr-empty">Sin resultados para "'+input.value+'"</div>';
     } else {
