@@ -501,6 +501,14 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
 .swiper::-webkit-scrollbar{display:none;}
 .swiper-wrapper{display:flex !important;gap:10px;}
 .swiper-slide{flex-shrink:0;}
+
+#searchSection{padding-bottom:.35rem!important;margin-bottom:0!important}
+.search-label{margin-bottom:.45rem!important}
+#catChipsWrap,#catChipsSwiper{margin-top:0!important;margin-bottom:0!important;padding-top:.35rem!important;padding-bottom:.35rem!important}
+#menuSection{padding-top:.35rem!important;margin-top:0!important}
+.mega-group{margin-bottom:1.6rem!important}
+.mega-head{margin-bottom:.65rem!important}
+.psw{padding-right:1.5rem!important}
 </style>
 </head>
 <body class="nf-sin-cobertura nf-bloqueado">
@@ -2031,7 +2039,7 @@ function buildCategoryChips(){
   var oldSwiper = document.getElementById('catChipsSwiper');
   if(oldSwiper && oldSwiper.swiper) oldSwiper.swiper.destroy(true,true);
   try{
-    window.nfCatSwiper = new Swiper('#catChipsSwiper', {slidesPerView:'auto', spaceBetween:8, freeMode:true, grabCursor:true, speed:1400, rewind:true, autoplay:{delay:6500, disableOnInteraction:true, pauseOnMouseEnter:true}});
+    window.nfCatSwiper = new Swiper('#catChipsSwiper', {slidesPerView:'auto', spaceBetween:8, freeMode:true, grabCursor:true, speed:1100, rewind:true, autoplay:{delay:2400, disableOnInteraction:false, pauseOnMouseEnter:false}});
   }catch(e){}
 }
 function filterCategory(cat){
@@ -2109,7 +2117,7 @@ function renderMenuSections(){
   if(alcoholEntry) alcoholEntry.style.display = (!alcoholSection || alcoholSection.style.display!=='block') ? 'flex' : 'none';
   con.innerHTML = html;
   for(var i=0;i<swiperIndex;i++){
-    try{ swiperInstances.push(new Swiper('#psw'+i,{slidesPerView:'auto',spaceBetween:14,freeMode:true,grabCursor:true})); }catch(e){}
+    try{ swiperInstances.push(new Swiper('#psw'+i,{slidesPerView:'auto',spaceBetween:14,freeMode:{enabled:true,momentum:true,momentumRatio:1},grabCursor:true,slidesOffsetAfter:28,resistanceRatio:0.65,watchOverflow:true})); }catch(e){}
   }
   document.querySelectorAll('.pcard').forEach(function(c){ c.addEventListener('mouseenter', pHover); });
 }
