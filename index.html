@@ -1997,6 +1997,27 @@ function nfExtrasPara(p){
   var pref=/PATATA|AROS|QUESO|GUACAMOLE|SALSA/i;
   return extras.sort(function(a,b){return (pref.test(b.nombre)?1:0)-(pref.test(a.nombre)?1:0);}).slice(0,6);
 }
+
+function nfDescripcionProducto(p){
+  if(p.desc) return p.desc;
+  var n=p.nombre.toUpperCase();
+  if(p.cat==='BURGER') return 'Hamburguesa preparada al momento, jugosa y servida caliente.';
+  if(p.cat==='PIZZA') return 'Pizza horneada al momento, con masa dorada y queso fundido.';
+  if(p.cat==='QUESADILLA') return 'Quesadilla caliente con queso fundido y relleno sabroso.';
+  if(p.cat==='TACOS') return 'Tacos mexicanos preparados al momento, con todo el sabor.';
+  if(p.cat==='BURRITO') return 'Burrito grande y completo, preparado al momento.';
+  if(p.cat==='NACHOS') return 'Nachos crujientes para compartir, con queso y acompañamientos.';
+  if(p.cat==='CARNES'||p.cat==='POLLO'||p.cat==='PESCADOS') return 'Plato a la parrilla, preparado al momento y servido caliente.';
+  if(p.cat==='ENTRANTES') return 'Entrante ideal para empezar o compartir.';
+  return p.catLabel+' · Preparado al momento · '+p.time+' min';
+}
+function nfActualizarPrecioFicha(){
+  var p=getProduct(NF_FICHA_ID); if(!p) return;
+  var total=p.precio;
+  document.querySelectorAll('.ps-extra-check:checked').forEach(function(c){ var x=getProduct(parseInt(c.value)); if(x) total+=x.precio; });
+  var el=document.getElementById('psTotal'); if(el) el.textContent=fmt(total);
+  var btn=document.getElementById('psAddBtn'); if(btn) btn.textContent='Añadir al pedido · '+fmt(total);
+}
 function nfAbrirFicha(id,ev){
   if(ev && ev.target.closest('button')) return;
   var p=getProduct(id); if(!p) return;
@@ -2004,9 +2025,9 @@ function nfAbrirFicha(id,ev){
   var extras=nfExtrasPara(p);
   document.getElementById('productSheetBox').innerHTML=
     '<div class="ps-hero" style="background:linear-gradient(135deg,'+p.color+','+p.color2+')">'+(PHOTO_MAP[p.cat]?'<img src="https://images.unsplash.com/photo-'+PHOTO_MAP[p.cat]+'?w=800&q=75&fm=webp&fit=crop&auto=format" onerror="this.style.display=\'none\'">':'')+'<span>'+p.emoji+'</span><button class="ps-close" onclick="nfCerrarFicha()">×</button></div>'+
-    '<div class="ps-title">'+p.nombre+'</div><div class="ps-desc">'+(p.desc||p.catLabel+' · '+p.time+' min')+'</div>'+
+     '<div class="ps-title">'+p.nombre+'</div><div class="ps-desc">'+nfDescripcionProducto(p)+'</div>'+
     '<div class="ps-extras"><strong>Añade un extra</strong>'+extras.map(function(x){return '<div class="ps-extra"><input type="checkbox" class="ps-extra-check" value="'+x.id+'"><label>'+x.emoji+' '+x.nombre+'</label><strong>'+fmt(x.precio)+'</strong></div>';}).join('')+'</div>'+
-    '<div class="ps-foot"><strong style="font-size:1.25rem">'+fmt(p.precio)+'</strong><button class="ps-add" onclick="nfAnadirDesdeFicha()">Añadir al pedido</button></div>';
+     '<div class="ps-foot"><strong id="psTotal" style="font-size:1.25rem">'+fmt(p.precio)+'</strong><button id="psAddBtn" class="ps-add" onclick="nfAnadirDesdeFicha()">Añadir al pedido · '+fmt(p.precio)+'</button></div>';
   document.getElementById('productSheet').classList.add('show');
 }
 function nfCerrarFicha(){ document.getElementById('productSheet').classList.remove('show'); }
@@ -2024,7 +2045,13 @@ function initSearch(){
     var dropdown = document.getElementById('searchResults');
     if(q.length<2){ dropdown.classList.remove('show'); dropdown.innerHTML=''; return; }
     var results = PRODUCTS.filter(function(p){
-      var hay=(p.nombre+' '+(p.desc||'')+' '+p.catLabel).toUpperCase(); return hay.indexOf(q)>=0 && !nfEsAlcohol(p);
+      var hay=(p.nombre+' '+(p.desc||'')+' '+p.catLabel).toUpperCase();
+      var extra='';
+      if(['BURGER','PIZZA','QUESADILLA','NACHOS'].indexOf(p.cat)>=0) extra+=' QUESO';
+      if(/POLLO|PECHUGA/.test(hay)) extra+=' POLLO';
+      if(/PICANTE|JALAPE|MEXICANA|CALABRESE/.test(hay)) extra+=' PICANTE';
+      if(/TERNERA|CARNE|LOMO|SOLOMILLO/.test(hay)) extra+=' CARNE TERNERA';
+      return (hay+extra).indexOf(q)>=0 && !nfEsAlcohol(p);
     }).slice(0,8);
     if(results.length===0){
       dropdown.innerHTML = '<div class="sr-empty">Sin resultados para "'+input.value+'"</div>';
