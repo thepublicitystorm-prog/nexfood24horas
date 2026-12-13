@@ -250,7 +250,7 @@ body.nf-bloqueado #cobertura .con{width:100%;}
 .pcard-desc{font-size:.72rem;line-height:1.35;color:var(--text-soft);margin:-.35rem 0 .65rem;}
 .age-gate{margin:2rem 0;padding:1.4rem;border-radius:18px;background:linear-gradient(135deg,#1a1a2e,#4a0e8f);color:#fff;text-align:center;}
 .age-gate h3{font-family:var(--ff1);font-size:1.25rem;margin-bottom:.55rem}.age-gate p{opacity:.88;line-height:1.55;margin:0 auto 1rem;max-width:620px}.age-gate button{background:#fff;color:#2d0860;border:0;border-radius:999px;padding:.85rem 1.4rem;font-family:var(--ff1);font-weight:900;cursor:pointer}
-#catChips{position:sticky;top:var(--nav-h);z-index:650;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);padding:.65rem 0;border-bottom:1px solid var(--border);}
+#searchSection{position:relative;z-index:700;}#searchResults{z-index:10000!important;}#catChipsSwiper{padding-left:.25rem;}.catchip[data-cat="destacados"]{background:linear-gradient(135deg,#F7D164,#d4a820);border-color:#d4a820;color:#1a1a2e;}body.nf-alcohol-open #searchSection,body.nf-alcohol-open #catChips,body.nf-alcohol-open #menuSections,body.nf-alcohol-open #alcoholEntry,body.nf-alcohol-open #how,body.nf-alcohol-open #muyPronto,body.nf-alcohol-open footer{display:none!important;}body.nf-alcohol-open #menuSection{padding-top:calc(var(--nav-h) + 1rem);}#catChips{position:sticky;top:var(--nav-h);z-index:650;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);padding:.65rem 0;border-bottom:1px solid var(--border);}
 .catchip{padding:.42rem .8rem!important;font-size:.72rem!important;}
 .menu-group-destacados{background:linear-gradient(135deg,rgba(184,3,0,.09),rgba(247,209,100,.16));border:1px solid rgba(184,3,0,.22);border-radius:20px;padding:1rem .8rem .4rem;}
 .menu-group-destacados .mg-head h3{display:inline-flex;background:linear-gradient(135deg,#B80300,#7a0100);color:#fff;border-radius:999px;padding:.45rem .9rem;box-shadow:0 8px 22px rgba(184,3,0,.28);}
@@ -619,9 +619,9 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
 <section id="menuSection" class="sec" aria-label="Menú de productos">
   <div class="con">
     <div id="menuSections"></div>
-    <div class="alcohol-entry" id="alcoholEntry"><div><h3>🔞 Bebidas alcohólicas</h3><p>Sección independiente, solo para mayores de 18 años.</p></div><button type="button" onclick="nfAbrirConfirmacionEdad()">Entrar +18</button></div>
+    <div class="alcohol-entry" id="alcoholEntry"><div><h3>🔞 Bebidas alcohólicas</h3><p>Sección independiente, solo para mayores de 18 años.</p></div><button type="button" onclick="nfAbrirAlcohol()">Entrar +18</button></div>
     <section id="alcoholSection" aria-label="Bebidas alcohólicas para mayores de 18 años">
-      <div class="alcohol-head"><div><h3>🔞 Bebidas alcohólicas</h3><p>Sección exclusiva para mayores de 18 años. Si una bebida no está disponible, te contactaremos para confirmar un sustituto similar antes de enviarla.</p></div><button class="alcohol-back" type="button" onclick="nfVolverMenuPrincipal()">← Menú</button></div>
+      <div class="alcohol-head"><div><h3>🔞 Bebidas alcohólicas</h3><p>Sección exclusiva para mayores de 18 años. Si una bebida no está disponible, te contactaremos para confirmar un sustituto similar antes de enviarla.</p></div><button class="alcohol-back" type="button" onclick="nfVolverMenuPrincipal()">← Volver al menú</button></div>
       <div class="alcohol-tabs" id="alcoholTabs"></div>
       <div id="alcoholGroups"></div>
     </section>
@@ -1898,20 +1898,18 @@ var NF_MAYOR_EDAD = false;
 function nfEsAlcohol(p){ return NF_ALCOHOL_CATS.indexOf(p.cat) >= 0; }
 var NF_ALCOHOL_FILTER = 'all';
 var alcoholSwiperInstances = [];
-function nfAbrirConfirmacionEdad(){ document.getElementById('ageModal').classList.add('show'); }
+function nfAbrirAlcohol(){ if(NF_MAYOR_EDAD){ nfMostrarAlcohol(); } else { document.getElementById('ageModal').classList.add('show'); } }
+function nfMostrarAlcohol(){ document.body.classList.add('nf-alcohol-open'); document.getElementById('alcoholSection').style.display='block'; renderAlcoholSection(); window.scrollTo({top:0,behavior:'smooth'}); }
 function nfCerrarConfirmacionEdad(){ document.getElementById('ageModal').classList.remove('show'); }
 function nfConfirmarMayoriaEdad(){
   NF_MAYOR_EDAD = true;
   nfCerrarConfirmacionEdad();
-  document.getElementById('alcoholEntry').style.display = 'none';
-  document.getElementById('alcoholSection').style.display = 'block';
-  renderAlcoholSection();
-  setTimeout(function(){ document.getElementById('alcoholSection').scrollIntoView({behavior:'smooth',block:'start'}); }, 60);
+  nfMostrarAlcohol();
 }
 function nfVolverMenuPrincipal(){
+  document.body.classList.remove('nf-alcohol-open');
   document.getElementById('alcoholSection').style.display = 'none';
-  var entry = document.getElementById('alcoholEntry');
-  if(entry) entry.style.display = currentCatFilter === 'all' ? 'flex' : 'none';
+  renderMenuSections();
   var sec = document.getElementById('searchSection');
   if(sec) sec.scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -2109,7 +2107,7 @@ function renderMenuSections(){
     var el = document.getElementById('psw'+gi);
     if(!el) return;
     try{
-      var sw = new Swiper('#psw'+gi, {slidesPerView:'auto', spaceBetween:14, freeMode:true, grabCursor:true, autoplay:(g.destacados ? {delay:2200, disableOnInteraction:true, pauseOnMouseEnter:true} : false)});
+      var sw = new Swiper('#psw'+gi, {slidesPerView:'auto', spaceBetween:14, freeMode:true, grabCursor:true, speed:(g.destacados ? 900 : 300), rewind:!!g.destacados, autoplay:(g.destacados ? {delay:3600, disableOnInteraction:true, pauseOnMouseEnter:true} : false)});
       swiperInstances.push(sw);
     }catch(e){}
   });
@@ -2818,7 +2816,7 @@ function initFadeUp(){
 function buildMobCatList(){
   var w = document.getElementById('mobCatList');
   if(!w) return;
-  var html = '<a class="mlink-cat" onclick="filterCategory(\'all\');scrollToMenu();closeMob()"><span>🍽️</span> Todo el menu</a>';
+  var html = '<a class="mlink-cat" onclick="filterCategory(\'destacados\');scrollToMenu();closeMob()"><span>🔥</span> Más vendidos</a><a class="mlink-cat" onclick="filterCategory(\'all\');scrollToMenu();closeMob()"><span>🍽️</span> Todo el menu</a>';
   nfCategoriasOrdenadas().forEach(function(c){
     html += '<a class="mlink-cat" onclick="filterCategory(\''+c.cat+'\');scrollToMenu();closeMob()">'+
       '<span>'+c.emoji+'</span> '+c.label+
