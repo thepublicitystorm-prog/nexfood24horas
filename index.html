@@ -542,7 +542,7 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
 .ps-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ps-close{position:absolute;top:.7rem;right:.7rem;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:#fff;font-size:1.2rem;font-weight:900;animation:psClosePulse 1.6s ease-in-out infinite}@keyframes psClosePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14);box-shadow:0 0 0 8px rgba(255,255,255,.45)}}@media(prefers-reduced-motion:reduce){.ps-close{animation:none}}
 .ps-title{font-size:1.35rem;font-weight:900;margin:.9rem 0 .3rem}.ps-desc{color:#666;line-height:1.45}
-.ps-acc{border:1px solid #f0e6e6;border-radius:14px;margin:.55rem 0;overflow:hidden}.ps-acc summary{cursor:pointer;font-weight:900;padding:.75rem .9rem;list-style:none;display:flex;justify-content:space-between}.ps-acc summary::-webkit-details-marker{display:none}.ps-acc summary:after{content:'⌄'}.ps-acc[open] summary:after{content:'⌃'}.ps-acc-body{padding:0 .9rem .4rem;max-height:220px;overflow:auto}.ps-extra{display:flex;align-items:center;gap:.65rem;padding:.5rem 0;border-bottom:1px solid #f0e6e6;font-size:.92rem}
+.ps-acc{border:1px solid #f0e6e6;border-radius:14px;margin:.55rem 0;overflow:hidden}.ps-acc summary{cursor:pointer;font-weight:900;padding:.75rem .9rem;list-style:none;display:flex;justify-content:space-between}.ps-acc summary::-webkit-details-marker{display:none}.ps-acc summary:after{content:'⌄'}.ps-acc[open] summary:after{content:'⌃'}.ps-acc-body{padding:0 .9rem .4rem;max-height:220px;overflow:auto}.ps-otros{width:100%;text-align:left;background:#fff5f5;border:0;border-radius:10px;padding:.6rem;font-weight:900;color:var(--red);cursor:pointer;margin:.35rem 0}.ps-extra{display:flex;align-items:center;gap:.65rem;padding:.5rem 0;border-bottom:1px solid #f0e6e6;font-size:.92rem}
 .ps-extra label{flex:1;font-weight:700}.ps-foot{position:sticky;bottom:-1.1rem;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:1rem -1.1rem -1.1rem;padding:.85rem 1.1rem calc(.85rem + env(safe-area-inset-bottom));border-top:1px solid #f0e6e6;z-index:3}
 .ps-add{flex:1;background:var(--red);color:#fff;border:0;border-radius:999px;padding:.9rem;font-weight:900;font-size:1rem;cursor:pointer}
 .cart-suggest{margin:.8rem;padding:.85rem;border-radius:14px;background:#eef6ff;display:flex;align-items:center;gap:.7rem}
@@ -2023,13 +2023,16 @@ function nfAbrirFicha(id,ev){
   var p=getProduct(id); if(!p) return;
   NF_FICHA_ID=id;
   var extras=nfExtrasPara(p);
-  function nfAcc(titulo,items){ if(!items.length) return ''; return '<details class="ps-acc"><summary>'+titulo+'</summary><div class="ps-acc-body">'+items.map(function(x){return '<div class="ps-extra"><input type="checkbox" class="ps-extra-check" onchange="nfActualizarPrecioFicha()" value="'+x.id+'"><label>'+x.emoji+' '+x.nombre+'</label><strong>'+fmt(x.precio)+'</strong></div>';}).join('')+'</div></details>'; }
-  var refrescos=PRODUCTS.filter(function(x){return x.cat==='REFRESCOS'&&x.id!==p.id;}).slice(0,8);
-  var postres=PRODUCTS.filter(function(x){return x.cat==='POSTRES'&&x.id!==p.id;});
+  function nfAcc(titulo,items,grupo){ if(!items.length) return ''; return '<details class="ps-acc"><summary>'+titulo+'</summary><div class="ps-acc-body">'+items.map(function(x){return '<div class="ps-extra"><input type="checkbox" class="ps-extra-check" onchange="nfActualizarPrecioFicha()" value="'+x.id+'"><label>'+x.emoji+' '+x.nombre+'</label><strong>'+fmt(x.precio)+'</strong></div>';}).join('')+(grupo?'<button type="button" class="ps-otros" onclick="nfCerrarFicha();nfIrAGrupo(\''+grupo+'\')">Otros → ver sección completa</button>':'')+'</div></details>'; }
+  function nfPorIds(ids){ return ids.map(function(id){return getProduct(id);}).filter(function(x){return x&&x.id!==p.id;}); }
+  var refrescos=nfPorIds([73,79,81]);
+  var entrantes=nfPorIds([60,64,51]);
+  var extrasTop=nfPorIds([94,95,99]);
+  var postres=nfPorIds([92]);
   document.getElementById('productSheetBox').innerHTML=
     '<div class="ps-hero" style="background:linear-gradient(135deg,'+p.color+','+p.color2+')">'+(PHOTO_MAP[p.cat]?'<img src="https://images.unsplash.com/photo-'+PHOTO_MAP[p.cat]+'?w=800&q=75&fm=webp&fit=crop&auto=format" onerror="this.style.display=\'none\'">':'')+'<span>'+p.emoji+'</span><button class="ps-close" onclick="nfCerrarFicha()">×</button></div>'+
      '<div class="ps-title">'+p.nombre+'</div><div class="ps-desc">'+nfDescripcionProducto(p)+'</div>'+
-    nfAcc('🥤 Refrescos',refrescos)+nfAcc('🍰 Postre',postres)+nfAcc('➕ Extras',extras)+
+    nfAcc('🥤 Refrescos',refrescos,'refrescos')+nfAcc('🍤 Entrantes',entrantes,'entrantes-ensaladas')+nfAcc('➕ Extras',extrasTop,'extras')+nfAcc('🍰 Postres',postres)+
      '<div class="ps-foot"><strong id="psTotal" style="font-size:1.25rem">'+fmt(p.precio)+'</strong><button id="psAddBtn" class="ps-add" onclick="nfAnadirDesdeFicha()">Añadir al pedido · '+fmt(p.precio)+'</button></div>';
   document.getElementById('productSheet').classList.add('show');
 }
