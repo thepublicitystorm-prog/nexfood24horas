@@ -1488,6 +1488,7 @@ function nfPedirCobertura(){
 }
 function nfAplicarCobertura(cp){
   NF_COBERTURA_OK = true; NF_COBERTURA_CP = cp;
+  try{ localStorage.setItem('nf_ultimo_cp', cp); }catch(e){}
   document.body.classList.remove('nf-sin-cobertura');
   var co = document.getElementById('coCP');
   if (co) { co.value = cp; if (typeof nfAlCambiarCP === 'function') nfAlCambiarCP(); }
@@ -1597,6 +1598,24 @@ function nfComprobarCobertura(){
     nfRegistrarSinCobertura(cp, null, r.estado === 'ambiguo' ? 'ambiguo' : 'no-registrado');
   }
 }
+
+function nfBienvenidaCliente(){
+  var cp=''; try{ cp=localStorage.getItem('nf_ultimo_cp')||''; }catch(e){}
+  var guardado=null; try{ guardado=JSON.parse(localStorage.getItem('nf_pedido_guardado')||'null'); }catch(e){}
+  if(guardado && guardado.cart && Object.keys(guardado.cart).length && Date.now()-guardado.ts < 15*60*1000 && guardado.cp){
+    cart=guardado.cart; nfAplicarCobertura(guardado.cp);
+    setTimeout(function(){ nfEntrarMenu(); updateCartUI(); renderCartPanel(); },50);
+    return;
+  }
+  if(guardado && Date.now()-guardado.ts >= 15*60*1000){ try{ localStorage.removeItem('nf_pedido_guardado'); }catch(e){} }
+  if(cp.length!==5 || nfBuscarCP(cp).estado!=='ok') return;
+  var title=document.getElementById('cobTitle'), sub=document.getElementById('cobSub'), form=document.getElementById('cobForm'), msg=document.getElementById('cobMsg');
+  if(title) title.textContent='¡Hola de nuevo! 👋';
+  if(sub) sub.innerHTML='¿Aún sigues en este mismo código postal? <strong>'+cp+'</strong>';
+  if(form) form.style.display='none';
+  if(msg){ msg.className='cob-msg ok'; msg.innerHTML='<button class="cob-btn" type="button" onclick="nfAceptarUltimoCP(\''+cp+'\')">Sí, sigo en '+cp+'</button> <button class="cob-change" type="button" onclick="nfCambiarCP()">No, cambiar código postal</button>'; }
+}
+function nfAceptarUltimoCP(cp){ nfAplicarCobertura(cp); nfEntrarMenu(); }
 function nfCambiarCP(){
   NF_COBERTURA_OK = false; NF_COBERTURA_CP = '';
   document.body.classList.add('nf-sin-cobertura');
@@ -1847,6 +1866,7 @@ function bumpCartFab(){
   },1500);
 }
 function updateCartUI(){
+  try{ if(Object.keys(cart).length) localStorage.setItem('nf_pedido_guardado', JSON.stringify({cart:cart,cp:NF_COBERTURA_CP,ts:Date.now()})); else localStorage.removeItem('nf_pedido_guardado'); }catch(e){}
   var count = cartCount();
   var badge = document.getElementById('cartBadge');
   var fab   = document.getElementById('cartFab');
@@ -2969,6 +2989,7 @@ function initPage(){
 document.addEventListener('DOMContentLoaded', function(){
   loadLocal();
   applyDarkMode();
+  nfBienvenidaCliente();
   bootIntro();
   var cpEl = document.getElementById('coCP');
   if(cpEl) cpEl.addEventListener('input', nfAlCambiarCP);
