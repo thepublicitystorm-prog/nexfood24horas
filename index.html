@@ -2086,7 +2086,6 @@ function renderMenuSections(){
   swiperInstances = [];
   var con = document.getElementById('menuSections');
   if(!con) return;
-  var notes = {PESCADOS:'Producto de temporada. Confirma disponibilidad con el restaurante por WhatsApp antes de hacer tu pedido.',REFRESCOS:'Si el refresco elegido no está disponible, lo sustituiremos por una opción similar.',PIZZA:'Todas nuestras pizzas cuestan 10,99 €. Al finalizar tu pedido podrás indicar una pizza alternativa por si la elegida no está disponible.'};
   var html = '';
   var swiperIndex = 0;
   NF_GROUPS.forEach(function(g){
@@ -2096,7 +2095,6 @@ function renderMenuSections(){
       var items = PRODUCTS.filter(function(p){ return p.cat===cat && !nfEsAlcohol(p); });
       if(!items.length) return;
       html += '<div class="menu-group">'+(g.cats.length>1 ? '<div class="mg-head"><h3>'+(meta ? meta.emoji+' '+meta.label : cat)+'</h3></div>' : '') +
-        (notes[cat] ? '<p class="menu-note">'+notes[cat]+'</p>' : '') +
         '<div class="swiper psw" id="psw'+swiperIndex+'"><div class="swiper-wrapper">'+items.map(productCardHTML).join('')+'</div></div></div>';
       swiperIndex++;
     });
