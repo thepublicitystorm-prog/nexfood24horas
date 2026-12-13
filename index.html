@@ -1599,12 +1599,13 @@ function nfComprobarCobertura(){
   }
 }
 
+window.addEventListener('pagehide',function(){ try{ var g=JSON.parse(localStorage.getItem('nf_pedido_guardado')||'null'); if(g&&g.cart&&Object.keys(g.cart).length){ g.scrollY=window.pageYOffset; localStorage.setItem('nf_pedido_guardado',JSON.stringify(g)); } }catch(e){} });
 function nfBienvenidaCliente(){
   var cp=''; try{ cp=localStorage.getItem('nf_ultimo_cp')||''; }catch(e){}
   var guardado=null; try{ guardado=JSON.parse(localStorage.getItem('nf_pedido_guardado')||'null'); }catch(e){}
   if(guardado && guardado.cart && Object.keys(guardado.cart).length && Date.now()-guardado.ts < 15*60*1000 && guardado.cp){
     cart=guardado.cart; nfAplicarCobertura(guardado.cp);
-    setTimeout(function(){ nfEntrarMenu(); updateCartUI(); renderCartPanel(); },50);
+    setTimeout(function(){ nfEntrarMenu(); updateCartUI(); renderCartPanel(); if(guardado.scrollY) window.scrollTo(0,guardado.scrollY); },50);
     return;
   }
   if(guardado && Date.now()-guardado.ts >= 15*60*1000){ try{ localStorage.removeItem('nf_pedido_guardado'); }catch(e){} }
