@@ -1856,13 +1856,15 @@ function updateCartUI(){
 }
 
 function refreshProductCardQty(id){
-  var el = document.querySelector('.pcard-qty[data-id="'+id+'"]');
-  if(el){
-    var qty = cart[id]||0;
-    el.querySelector('.pq-num').textContent = qty;
-    var card = el.closest('.pcard');
-    if(card) card.classList.toggle('in-cart', qty>0);
-  }
+  var qty = cart[id]||0;
+  document.querySelectorAll('.pcard-qty[data-id="'+id+'"]').forEach(function(el){
+    var num=el.querySelector('.pq-num'); if(num) num.textContent=qty;
+    var card=el.closest('.pcard'); if(card) card.classList.toggle('in-cart', qty>0);
+  });
+  document.querySelectorAll('.list-row[data-id="'+id+'"]').forEach(function(row){
+    row.classList.toggle('in-cart', qty>0);
+    var num=row.querySelector('.list-qty span'); if(num) num.textContent=qty;
+  });
 }
 
 /* ════════════════════════════════════════════
