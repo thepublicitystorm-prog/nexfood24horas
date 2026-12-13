@@ -225,6 +225,14 @@ body.nf-sin-cobertura .pq-add,body.nf-sin-cobertura #cartFab,body.nf-sin-cobertu
 /* La burbuja flotante de WhatsApp se oculta mientras el comprobador está en
    pantalla, para no tapar sus botones; reaparece al bajar al menú. */
 body.nf-cob-visible .wafab{opacity:0;pointer-events:none;}
+/* Bloqueo total hasta entrar al menú: solo se ve la barra superior y la
+   tarjeta de cobertura/confirmación. Nada del resto de la página existe
+   visualmente hasta pulsar el botón de ir al menú. */
+body.nf-bloqueado{overflow:hidden;}
+body.nf-bloqueado #page>*:not(#navbar):not(#cobertura){display:none !important;}
+body.nf-bloqueado #cartFab,body.nf-bloqueado .wafab,body.nf-bloqueado #cartOverlay,body.nf-bloqueado #cartPanel,body.nf-bloqueado #checkoutModal{display:none !important;}
+body.nf-bloqueado #cobertura{min-height:100svh;display:flex;align-items:center;}
+body.nf-bloqueado #cobertura .con{width:100%;}
 
 .hscrollhint{position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0.3rem;color:rgba(255,255,255,0.35);font-size:0.65rem;font-family:var(--ff1);letter-spacing:0.18em;text-transform:uppercase;animation:sbounce 2.2s ease-in-out infinite;pointer-events:none;}
 @keyframes sbounce{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(5px);}}
@@ -464,7 +472,7 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
 .swiper-slide{flex-shrink:0;}
 </style>
 </head>
-<body class="nf-sin-cobertura">
+<body class="nf-sin-cobertura nf-bloqueado">
 
 <!-- ═══ INTRO ═══ -->
 <div id="intro" role="dialog" aria-modal="true" aria-label="Presentación NF 24 HORAS">
@@ -1455,7 +1463,7 @@ function nfComprobarCobertura(){
       + '<svg class="cob-check" viewBox="0 0 52 52" aria-hidden="true"><circle class="cob-check-c" cx="26" cy="26" r="24"/><path class="cob-check-p" d="M14.5 27l7.5 7.5L38 18.5"/></svg>'
       + '<strong class="cob-celeb-title">&iexcl;Excelente! &iexcl;S&iacute; tenemos cobertura en tu zona!</strong>'
       + '<span class="cob-celeb-sub">Ya puedes iniciar tu pedido</span>'
-      + '<button class="cob-btn cob-celeb-btn" type="button" onclick="scrollToMenu()">Ver el men&uacute; y pedir</button>';
+      + '<button class="cob-btn cob-celeb-btn" type="button" onclick="nfEntrarMenu()">Ir a ver el men&uacute;</button>';
     nfSonidoCobertura();
     if (chg) chg.style.display = 'inline-block';
     /* El confeti se retira solo a los ~3,4 s; se guarda la referencia del
@@ -1487,6 +1495,10 @@ function nfComprobarCobertura(){
 function nfCambiarCP(){
   NF_COBERTURA_OK = false; NF_COBERTURA_CP = '';
   document.body.classList.add('nf-sin-cobertura');
+  document.body.classList.add('nf-bloqueado');
+  var cobSec = document.getElementById('cobertura');
+  if (cobSec) cobSec.style.display = '';
+  window.scrollTo(0, 0);
   /* Si se estaba en la confirmación: volver a mostrar el comprobador tal
      como estaba, con el hero visible de nuevo y la sección en su altura
      normal. */
@@ -1535,6 +1547,18 @@ function nfVistaLimpia(){
   if (hero) hero.style.display = 'none';
   if (cob && cob.classList) cob.classList.add('cob-solo');
   if (chg) chg.style.display = 'inline-block';
+}
+/* Solo este botón abre la página: quita el bloqueo, retira por completo
+   las dos pantallas de código postal y deja el menú limpio. */
+function nfEntrarMenu(){
+  if (!NF_COBERTURA_OK) { nfPedirCobertura(); return; }
+  document.body.classList.remove('nf-bloqueado');
+  var cob = document.getElementById('cobertura');
+  if (cob) cob.style.display = 'none';
+  var hero = document.getElementById('hero');
+  if (hero) hero.style.display = '';
+  var menu = document.getElementById('menuSection');
+  if (menu) menu.scrollIntoView({behavior:'smooth'});
 }
 function nfContactarSinCobertura(){
   var cpEl = document.getElementById('cobCP');
@@ -2573,6 +2597,10 @@ function closeMob(){
    SCROLL UTILS
    ════════════════════════════════════════════ */
 function scrollToMenu(){
+  if (document.body.classList.contains('nf-bloqueado')) {
+    if (typeof nfPedirCobertura === 'function') nfPedirCobertura();
+    return;
+  }
   document.getElementById('menuSection').scrollIntoView({behavior:'smooth'});
 }
 
