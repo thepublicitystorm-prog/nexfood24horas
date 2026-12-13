@@ -820,6 +820,10 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
         <label for="coPizzaAlt">Si tu pizza no está disponible, ¿qué otra prefieres? (opcional)</label>
         <select id="coPizzaAlt"><option value="">Sin alternativa / contactadme</option></select>
       </div>
+      <div class="co-form-group" id="coPescadoAltGroup" style="display:none"><label for="coPescadoAlt">Si tu pescado no está disponible, ¿qué otra opción prefieres? (opcional)</label><input type="text" id="coPescadoAlt" placeholder="Escribe una alternativa"></div>
+      <div class="co-form-group" id="coYucaAltGroup" style="display:none"><label for="coYucaAlt">Si las croquetas de yuca no están disponibles, ¿por qué las cambiamos? (opcional)</label><input type="text" id="coYucaAlt" placeholder="Escribe una alternativa"></div>
+      <div class="co-form-group" id="coRefrescoAltGroup" style="display:none"><label for="coRefrescoAlt">Si tu refresco no está disponible, ¿qué otro prefieres? (opcional)</label><input type="text" id="coRefrescoAlt" placeholder="Escribe una alternativa"></div>
+      <div class="co-form-group" id="coAlcoholAltGroup" style="display:none"><label for="coAlcoholAlt">Si tu bebida alcohólica no está disponible, ¿qué otra prefieres? (opcional)</label><input type="text" id="coAlcoholAlt" placeholder="Escribe una alternativa"></div>
       <div class="co-form-group">
         <label for="coNotas">Notas adicionales (opcional)</label>
         <textarea id="coNotas" placeholder="Ej: sin cebolla, tocar el timbre 2 veces..."></textarea>
@@ -2442,6 +2446,11 @@ function sendOrderWhatsApp(){
   var pizzaAlternativa = pizzaAltEl ? pizzaAltEl.value : '';
   var notasCompletas = notas;
   if(pizzaAlternativa) notasCompletas = (notasCompletas ? notasCompletas + ' | ' : '') + 'Pizza alternativa si no hay la elegida: ' + pizzaAlternativa;
+  [['coPescadoAlt','Alternativa si no hay el pescado elegido'],['coYucaAlt','Alternativa si no hay croquetas de yuca'],['coRefrescoAlt','Alternativa si no hay el refresco elegido'],['coAlcoholAlt','Alternativa si no hay la bebida alcohólica elegida']].forEach(function(pair){
+    var el=document.getElementById(pair[0]); var val=el ? el.value.trim() : '';
+    if(val) notasCompletas = (notasCompletas ? notasCompletas + ' | ' : '') + pair[1] + ': ' + val;
+  });
+
 
   var camposFaltan = [];
   var elsFaltan = [];
