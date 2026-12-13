@@ -233,6 +233,7 @@ body.nf-bloqueado #page>*:not(#navbar):not(#cobertura){display:none !important;}
 body.nf-bloqueado #cartFab,body.nf-bloqueado .wafab,body.nf-bloqueado #cartOverlay,body.nf-bloqueado #cartPanel,body.nf-bloqueado #checkoutModal{display:none !important;}
 body.nf-bloqueado #cobertura{min-height:100svh;display:flex;align-items:center;}
 body.nf-bloqueado #cobertura .con{width:100%;}
+#searchSection{scroll-margin-top:var(--nav-h);}
 
 .hscrollhint{position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0.3rem;color:rgba(255,255,255,0.35);font-size:0.65rem;font-family:var(--ff1);letter-spacing:0.18em;text-transform:uppercase;animation:sbounce 2.2s ease-in-out infinite;pointer-events:none;}
 @keyframes sbounce{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(5px);}}
@@ -564,7 +565,7 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
 </section>
 
 <!-- ═══ SEARCH ═══ -->
-<section class="sec" style="padding:2.5rem 0 1.5rem;background:var(--bg);" aria-label="Buscar productos">
+<section id="searchSection" class="sec" style="padding:2.5rem 0 1.5rem;background:var(--bg);" aria-label="Buscar productos">
   <div class="con">
     <div class="search-wrap-menu fi">
       <input type="text" id="menuSearch" placeholder="Busca tu plato favorito..." autocomplete="off" aria-label="Buscar productos" inputmode="search">
@@ -1556,9 +1557,9 @@ function nfEntrarMenu(){
   var cob = document.getElementById('cobertura');
   if (cob) cob.style.display = 'none';
   var hero = document.getElementById('hero');
-  if (hero) hero.style.display = '';
-  var menu = document.getElementById('menuSection');
-  if (menu) menu.scrollIntoView({behavior:'smooth'});
+  if (hero) hero.style.display = 'none';
+  var buscador = document.getElementById('searchSection');
+  if (buscador) buscador.scrollIntoView({behavior:'smooth', block:'start'});
 }
 function nfContactarSinCobertura(){
   var cpEl = document.getElementById('cobCP');
