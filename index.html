@@ -238,6 +238,15 @@ body.nf-bloqueado #cobertura .con{width:100%;}
 #menuSearch{border:2.5px solid var(--red) !important;box-shadow:0 10px 28px rgba(184,3,0,.22),0 0 0 4px rgba(184,3,0,.08);animation:nfSearchGlow 2.2s ease-in-out infinite;}
 @keyframes nfSearchGlow{0%,100%{box-shadow:0 10px 28px rgba(184,3,0,.20),0 0 0 3px rgba(184,3,0,.07);}50%{box-shadow:0 12px 34px rgba(184,3,0,.34),0 0 0 7px rgba(184,3,0,.13);}}
 @media (prefers-reduced-motion: reduce){#menuSearch{animation:none;}}
+.cob-celeb-details{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;margin:.85rem 0 .2rem;}
+.cob-celeb-details span{background:rgba(22,163,74,.1);border:1px solid rgba(22,163,74,.28);color:var(--text);border-radius:999px;padding:.45rem .75rem;font-family:var(--ff1);font-size:.82rem;font-weight:800;}
+.cb-main{flex:1;text-align:left;display:flex;flex-direction:column;line-height:1.15;min-width:0;}
+.cb-sub{font-size:.68rem;font-weight:700;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.co-items{display:flex;flex-direction:column;gap:.45rem;margin-bottom:.8rem;padding-bottom:.8rem;border-bottom:1px solid var(--border);}
+.co-item{display:flex;justify-content:space-between;gap:1rem;font-size:.86rem;color:var(--text);}
+.co-item-name{font-weight:700;}
+.co-delivery-info{font-size:.8rem;font-weight:700;color:var(--text-soft);margin-top:.65rem;}
+@media(max-width:768px){.wafab{left:.75rem;right:auto;width:46px;height:46px;font-size:1.3rem;bottom:1rem;}body.cartbar-on .wafab{bottom:5.35rem;}#totop{display:none!important;}}
 
 .hscrollhint{position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0.3rem;color:rgba(255,255,255,0.35);font-size:0.65rem;font-family:var(--ff1);letter-spacing:0.18em;text-transform:uppercase;animation:sbounce 2.2s ease-in-out infinite;pointer-events:none;}
 @keyframes sbounce{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(5px);}}
@@ -709,7 +718,7 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
 <!-- ═══ FLOATING CART ═══ -->
 <button id="cartFab" onclick="openCart()" aria-label="Abrir carrito">
   <span class="cb-left">🛒<span id="cartBadge">0</span></span>
-  <span class="cb-text" id="cbText">Ver mi pedido</span>
+  <span class="cb-main"><span class="cb-text" id="cbText">Ver mi pedido</span><span class="cb-sub" id="cbSub"></span></span>
   <span class="cb-total" id="cbTotal">€0.00</span>
 </button>
 
@@ -746,33 +755,35 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
     </div>
     <div class="co-body">
       <div class="co-summary">
+        <div class="co-items" id="coItems"></div>
         <div class="cf-row"><span><span id="coItemCount">0</span> productos</span><span id="coSubtotal">€0.00</span></div>
         <div class="cf-row"><span>Domicilio</span><span id="coDomicilio">€0.00</span></div>
         <div class="cf-row big"><span>Total a pagar</span><span id="coTotal">€0.00</span></div>
+        <div class="co-delivery-info" id="coDeliveryInfo"></div>
       </div>
       <div class="co-form-group">
-        <label for="coNombre">Nombre completo</label>
+        <label for="coNombre">Nombre completo *</label>
         <input type="text" id="coNombre" placeholder="Tu nombre" autocomplete="name">
       </div>
       <div class="co-form-group">
-        <label for="coDireccion">Dirección de entrega</label>
-        <input type="text" id="coDireccion" placeholder="Calle, número, piso" autocomplete="street-address">
+        <label for="coDireccion">Dirección de entrega *</label>
+        <input type="text" id="coDireccion" placeholder="Calle y número" autocomplete="street-address">
       </div>
       <div class="co-form-group">
-        <label for="coAcceso">PISO, ESCALERA Y PUERTA</label>
+        <label for="coAcceso">Piso, escalera y puerta (opcional)</label>
         <input type="text" id="coAcceso" placeholder="Ej: 3º B, escalera A, portal 2" autocomplete="address-line2">
       </div>
       <div class="co-form-group">
-        <label for="coCP">Código Postal</label>
+        <label for="coCP">Código Postal *</label>
         <input type="text" id="coCP" placeholder="00000" inputmode="numeric" autocomplete="postal-code">
         <div id="coCPWarn" style="display:none;color:#B91C1C;font-size:13px;font-weight:600;margin-top:6px;"></div>
       </div>
       <div class="co-form-group">
-        <label for="coTelefono">Teléfono</label>
+        <label for="coTelefono">Teléfono *</label>
         <input type="tel" id="coTelefono" placeholder="+34 600 000 000" autocomplete="tel">
       </div>
       <div class="co-form-group">
-        <label for="coPago">Método de pago</label>
+        <label for="coPago">Método de pago *</label>
         <select id="coPago">
           <option value="">Elige cómo vas a pagar</option>
           <option value="Efectivo">Efectivo</option>
@@ -788,7 +799,7 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
         <input type="checkbox" id="ageConfirm">
         <span>Confirmo que soy mayor de 18 años. Mi pedido incluye bebidas alcohólicas y/o tabaco.</span>
       </div>
-      <button class="btn-send-wa" onclick="sendOrderWhatsApp()"><i class="fab fa-whatsapp"></i> Enviar por WhatsApp y generar tirilla</button>
+      <button class="btn-send-wa" id="coSendBtn" onclick="sendOrderWhatsApp()"><i class="fab fa-whatsapp"></i> Enviar pedido por WhatsApp</button>
       <p id="coWaFallback" style="display:none;margin-top:0.9rem;text-align:center;font-size:0.9rem;line-height:1.5;">No se pudo abrir WhatsApp automáticamente.<br><a id="coWaFallbackLink" href="#" target="_blank" rel="noopener" onclick="coWaFallbackOpen()" style="color:#128C7E;font-weight:700;">Toca aquí para abrir WhatsApp con tu pedido</a></p>
     </div>
   </div>
@@ -1308,6 +1319,12 @@ function nfCocinaDeCP(cp) {
 
 
 function nfEuros(cents) { return '€' + (cents / 100).toFixed(2); }
+function nfEurosES(cents) { return (cents / 100).toFixed(2).replace('.', ',') + ' €'; }
+function nfTiempoEntrega(cents) {
+  if (cents === 399 || cents === 499) return '45-60 minutos';
+  if (cents === 599 || cents === 699) return '60-75 minutos';
+  return '';
+}
 function nfCents(euros) { return Math.round(Number(euros || 0) * 100); }
 /* ── DELIVERY POR CP EN LA WEB DE CLIENTES (ORDEN MAESTRA) ── */
 /* Tarifa en céntimos según el CP del checkout, o null si no hay tarifa
@@ -1340,6 +1357,7 @@ function nfAlCambiarCP(){
   if(panel && panel.classList.contains('open') && typeof renderCartPanel === 'function') renderCartPanel();
   var modal = document.getElementById('checkoutModal');
   if(modal && modal.classList.contains('show') && typeof renderCheckoutSummary === 'function') renderCheckoutSummary();
+  if(typeof updateCartUI === 'function') updateCartUI();
 }
 
 var WA_NUMBER = '34650362108';
@@ -1468,7 +1486,8 @@ function nfComprobarCobertura(){
     msg.innerHTML = '<div class="cob-confetti" aria-hidden="true">' + nfConfettiHTML() + '</div>'
       + '<svg class="cob-check" viewBox="0 0 52 52" aria-hidden="true"><circle class="cob-check-c" cx="26" cy="26" r="24"/><path class="cob-check-p" d="M14.5 27l7.5 7.5L38 18.5"/></svg>'
       + '<strong class="cob-celeb-title">&iexcl;Excelente! &iexcl;S&iacute; tenemos cobertura en tu zona!</strong>'
-      + '<span class="cob-celeb-sub">Ya puedes iniciar tu pedido</span>'
+      + '<span class="cob-celeb-sub">C&oacute;digo postal confirmado: <strong>' + cp + '</strong></span>'
+      + '<div class="cob-celeb-details"><span>🛵 Domicilio: ' + nfEurosES(r.precio) + '</span>' + (nfTiempoEntrega(r.precio) ? '<span>⏱ Entrega estimada: ' + nfTiempoEntrega(r.precio) + '</span>' : '') + '</div>'
       + '<button class="cob-btn cob-celeb-btn" type="button" onclick="nfEntrarMenu()">Ir a ver el men&uacute;</button>';
     nfSonidoCobertura();
     if (chg) chg.style.display = 'inline-block';
@@ -1760,7 +1779,14 @@ function updateCartUI(){
   }
   document.body.classList.toggle('cartbar-on', count>0);
   var tot = document.getElementById('cbTotal');
-  if(tot) tot.textContent = fmt(cartSubtotal());
+  var subtotal = cartSubtotal();
+  var domC = (typeof nfDomicilioCents === 'function') ? nfDomicilioCents() : null;
+  if(tot) tot.textContent = domC == null ? fmt(subtotal) : fmt((Math.round(subtotal * 100) + domC) / 100);
+  var sub = document.getElementById('cbSub');
+  if(sub){
+    var tiempo = domC == null ? '' : nfTiempoEntrega(domC);
+    sub.textContent = count + (count === 1 ? ' producto' : ' productos') + (domC == null ? ' · domicilio a confirmar' : ' · incluye domicilio ' + nfEurosES(domC)) + (tiempo ? ' · ' + tiempo : '');
+  }
 }
 
 function refreshProductCardQty(id){
@@ -1828,7 +1854,7 @@ function renderCartPanel(){
   document.getElementById('cartDomicilio').textContent = dom == null ? 'a confirmar' : fmt(dom);
   document.getElementById('cartTotal').textContent = dom == null ? fmt(sub) + ' + envío a confirmar' : fmt(total);
   var domLbl = document.getElementById('cartDomLabel');
-  if(domLbl) domLbl.innerHTML = '<i class="fas fa-motorcycle"></i> Domicilio · ' + (dom == null ? 'según tu código postal' : fmt(dom));
+  if(domLbl) domLbl.innerHTML = '<i class="fas fa-motorcycle"></i> Domicilio' + (NF_COBERTURA_CP ? ' al ' + NF_COBERTURA_CP : '') + ' · ' + (dom == null ? 'según tu código postal' : nfEurosES(domC) + (nfTiempoEntrega(domC) ? ' · Entrega estimada: ' + nfTiempoEntrega(domC) : ''));
 
   // Mostrar/ocultar aviso de edad
   var ageWarn = document.getElementById('ageWarning');
@@ -1868,15 +1894,25 @@ function initSearch(){
 function scrollToProduct(id){
   document.getElementById('searchResults').classList.remove('show');
   document.getElementById('menuSearch').value='';
-  filterCategory('all');
+  var p = getProduct(id);
+  filterCategory(p ? p.cat : 'all');
   setTimeout(function(){
     var el = document.querySelector('.pcard[data-id="'+id+'"]');
-    if(el){
+    if(!el) return;
+    var slide = el.closest('.swiper-slide');
+    var swiperEl = el.closest('.swiper');
+    if(slide && swiperEl && typeof swiperInstances !== 'undefined'){
+      var slides = Array.prototype.slice.call(swiperEl.querySelectorAll('.swiper-slide'));
+      var idx = slides.indexOf(slide);
+      var sw = swiperInstances.find(function(x){ return x && x.el === swiperEl; });
+      if(sw && idx >= 0 && sw.slideTo) sw.slideTo(idx, 350);
+    }
+    setTimeout(function(){
       el.scrollIntoView({behavior:'smooth', block:'center'});
       el.classList.add('highlight');
-      setTimeout(function(){ el.classList.remove('highlight'); }, 1800);
-    }
-  }, 150);
+      setTimeout(function(){ el.classList.remove('highlight'); }, 3000);
+    }, 380);
+  }, 180);
 }
 
 /* ════════════════════════════════════════════
@@ -2025,6 +2061,23 @@ function renderCheckoutSummary(){
   document.getElementById('coDomicilio').textContent = dom == null ? 'a confirmar' : fmt(dom);
   document.getElementById('coTotal').textContent = dom == null ? fmt(sub) + ' + envío a confirmar' : fmt(total);
   document.getElementById('coItemCount').textContent = cartCount();
+  var itemsEl = document.getElementById('coItems');
+  if(itemsEl){
+    itemsEl.innerHTML = Object.keys(cart).map(function(idStr){
+      var p = getProduct(parseInt(idStr));
+      if(!p) return '';
+      var qty = cart[idStr];
+      return '<div class="co-item"><span class="co-item-name">' + qty + ' × ' + p.nombre + '</span><span>' + fmt(p.precio * qty) + '</span></div>';
+    }).join('');
+  }
+  var infoEl = document.getElementById('coDeliveryInfo');
+  if(infoEl){
+    var cpEl = document.getElementById('coCP');
+    var tiempo = domC == null ? '' : nfTiempoEntrega(domC);
+    infoEl.textContent = (cpEl && cpEl.value ? 'Entrega al código postal ' + cpEl.value : 'Entrega a domicilio') + (tiempo ? ' · Tiempo estimado: ' + tiempo : '');
+  }
+  var sendBtn = document.getElementById('coSendBtn');
+  if(sendBtn) sendBtn.innerHTML = '<i class="fab fa-whatsapp"></i> Enviar pedido por WhatsApp · ' + (dom == null ? fmt(sub) + ' + envío' : fmt(total));
   nfActualizarAvisoCP();
 
   var ageBox = document.getElementById('ageCheckRow');
@@ -2313,7 +2366,6 @@ function sendOrderWhatsApp(){
   }
   revisarCampo('coNombre', 'nombre', nombre);
   revisarCampo('coDireccion', 'direccion', direccion);
-  revisarCampo('coAcceso', 'piso, escalera y puerta', acceso);
   revisarCampo('coCP', 'codigo postal', cp);
   revisarCampo('coTelefono', 'telefono', telefono);
   if(camposFaltan.length){
@@ -2331,6 +2383,8 @@ function sendOrderWhatsApp(){
     return;
   }
   if(!pago){
+    var pagoEl = document.getElementById('coPago');
+    if(pagoEl){ pagoEl.classList.add('co-missing'); pagoEl.scrollIntoView({block:'center'}); pagoEl.focus(); }
     alert('Por favor elige el metodo de pago (efectivo, bizum o datáfono / TPV).');
     return;
   }
