@@ -246,7 +246,7 @@ body.nf-bloqueado #cobertura .con{width:100%;}
 .co-item{display:flex;justify-content:space-between;gap:1rem;font-size:.86rem;color:var(--text);}
 .co-item-name{font-weight:700;}
 .co-delivery-info{font-size:.8rem;font-weight:700;color:var(--text-soft);margin-top:.65rem;}
-@media(max-width:768px){.wafab{left:.75rem;right:auto;width:46px;height:46px;font-size:1.3rem;bottom:1rem;}body.cartbar-on .wafab{bottom:5.35rem;}#totop{display:none!important;}}
+@media(max-width:768px){.wafab{display:none!important;}#totop{display:none!important;}.cb-sub{font-size:.72rem;}}
 
 .hscrollhint{position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0.3rem;color:rgba(255,255,255,0.35);font-size:0.65rem;font-family:var(--ff1);letter-spacing:0.18em;text-transform:uppercase;animation:sbounce 2.2s ease-in-out infinite;pointer-events:none;}
 @keyframes sbounce{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(5px);}}
@@ -301,7 +301,7 @@ body.nf-bloqueado #cobertura .con{width:100%;}
 .pcard{background:var(--surface);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;height:100%;border:1px solid var(--border);transition:transform var(--tr),box-shadow var(--tr);cursor:pointer;}
 .pcard:hover{transform:translateY(-6px);box-shadow:0 20px 50px rgba(0,0,0,0.15);}
 .pcard.in-cart{border-color:var(--red);box-shadow:0 0 0 2px rgba(184,3,0,0.15);}
-.pcard.highlight{animation:pcardPulse 1.8s ease;}
+.pcard.highlight{animation:pcardPulse 1.8s ease;outline:3px solid var(--red);outline-offset:3px;}
 @keyframes pcardPulse{0%,100%{box-shadow:0 0 0 0 rgba(184,3,0,0);}30%{box-shadow:0 0 0 6px rgba(184,3,0,0.3);}}
 .pcard-img{position:relative;height:clamp(130px,18vw,165px);display:flex;align-items:center;justify-content:center;overflow:hidden;}
 .pcard-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;}
@@ -1785,7 +1785,7 @@ function updateCartUI(){
   var sub = document.getElementById('cbSub');
   if(sub){
     var tiempo = domC == null ? '' : nfTiempoEntrega(domC);
-    sub.textContent = count + (count === 1 ? ' producto' : ' productos') + (domC == null ? ' · domicilio a confirmar' : ' · incluye domicilio ' + nfEurosES(domC)) + (tiempo ? ' · ' + tiempo : '');
+    sub.textContent = domC == null ? 'Domicilio a confirmar' : 'Domicilio ' + nfEurosES(domC) + (tiempo ? ' · ' + tiempo.replace(' minutos',' min') : '');
   }
 }
 
