@@ -250,6 +250,19 @@ body.nf-bloqueado #cobertura .con{width:100%;}
 .pcard-desc{font-size:.72rem;line-height:1.35;color:var(--text-soft);margin:-.35rem 0 .65rem;}
 .age-gate{margin:2rem 0;padding:1.4rem;border-radius:18px;background:linear-gradient(135deg,#1a1a2e,#4a0e8f);color:#fff;text-align:center;}
 .age-gate h3{font-family:var(--ff1);font-size:1.25rem;margin-bottom:.55rem}.age-gate p{opacity:.88;line-height:1.55;margin:0 auto 1rem;max-width:620px}.age-gate button{background:#fff;color:#2d0860;border:0;border-radius:999px;padding:.85rem 1.4rem;font-family:var(--ff1);font-weight:900;cursor:pointer}
+#catChips{position:sticky;top:var(--nav-h);z-index:650;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);padding:.65rem 0;border-bottom:1px solid var(--border);}
+.catchip{padding:.42rem .8rem!important;font-size:.72rem!important;}
+.menu-group-destacados{background:linear-gradient(135deg,rgba(184,3,0,.09),rgba(247,209,100,.16));border:1px solid rgba(184,3,0,.22);border-radius:20px;padding:1rem .8rem .4rem;}
+.menu-group-destacados .mg-head h3{display:inline-flex;background:linear-gradient(135deg,#B80300,#7a0100);color:#fff;border-radius:999px;padding:.45rem .9rem;box-shadow:0 8px 22px rgba(184,3,0,.28);}
+.menu-group-destacados .swiper-slide{width:clamp(168px,46vw,208px)!important;}
+.menu-group-destacados .pcard-img{height:104px!important;}
+.alcohol-entry{margin:2.5rem 0 0;padding:1.15rem;border:1px solid var(--border);border-radius:18px;background:var(--surface);display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.alcohol-entry h3{font-family:var(--ff1);font-size:1rem;color:var(--text)}.alcohol-entry p{font-size:.82rem;color:var(--text-soft);margin-top:.25rem}.alcohol-entry button{flex-shrink:0;background:#1a1a2e;color:#fff;border:0;border-radius:999px;padding:.8rem 1rem;font-family:var(--ff1);font-weight:900;cursor:pointer}
+#alcoholSection{display:none;margin-top:2.5rem;padding:1.2rem .8rem;border-radius:22px;background:linear-gradient(180deg,rgba(26,26,46,.06),transparent);border:1px solid rgba(74,14,143,.22);}
+.alcohol-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1rem}.alcohol-head h3{font-family:var(--ff1);font-size:1.35rem;color:var(--text)}.alcohol-head p{color:var(--text-soft);font-size:.86rem;line-height:1.5;margin-top:.35rem}.alcohol-back{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:.65rem .9rem;font-family:var(--ff1);font-weight:800;cursor:pointer;flex-shrink:0}
+.alcohol-tabs{display:flex;gap:.5rem;overflow-x:auto;padding-bottom:.8rem;margin-bottom:1rem}.alcohol-tab{white-space:nowrap;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:.55rem .9rem;font-family:var(--ff1);font-weight:800;cursor:pointer}.alcohol-tab.active{background:#4A0E8F;color:#fff;border-color:#4A0E8F}
+#ageModal{position:fixed;inset:0;z-index:1300;background:rgba(10,10,18,.72);display:none;align-items:center;justify-content:center;padding:1rem}#ageModal.show{display:flex}.age-box{background:var(--surface);color:var(--text);max-width:430px;width:100%;border-radius:24px;padding:1.6rem;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.35)}.age-box .age-icon{font-size:2.6rem}.age-box h3{font-family:var(--ff1);font-size:1.35rem;margin:.6rem 0}.age-box p{color:var(--text-soft);line-height:1.6}.age-actions{display:flex;flex-direction:column;gap:.65rem;margin-top:1.25rem}.age-confirm{background:linear-gradient(135deg,#4A0E8F,#2d0860);color:#fff;border:0;border-radius:999px;padding:1rem;font-family:var(--ff1);font-weight:900;cursor:pointer}.age-cancel{background:transparent;color:var(--text);border:1px solid var(--border);border-radius:999px;padding:.9rem;font-family:var(--ff1);font-weight:800;cursor:pointer}
+@media(max-width:560px){.alcohol-entry{align-items:stretch;flex-direction:column}.alcohol-entry button{width:100%}}
 @media(max-width:768px){.wafab{display:none!important;}#totop{display:none!important;}.cb-sub{font-size:.72rem;}}
 
 .hscrollhint{position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0.3rem;color:rgba(255,255,255,0.35);font-size:0.65rem;font-family:var(--ff1);letter-spacing:0.18em;text-transform:uppercase;animation:sbounce 2.2s ease-in-out infinite;pointer-events:none;}
@@ -606,7 +619,12 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
 <section id="menuSection" class="sec" aria-label="Menú de productos">
   <div class="con">
     <div id="menuSections"></div>
-    <div class="age-gate" id="ageGate"><h3>🔞 Bebidas para mayores de 18 años</h3><p>La cerveza, los licores, vinos, cava y packs permanecen ocultos hasta confirmar la mayoría de edad. Si una bebida no está disponible, te contactaremos para confirmar un sustituto similar antes de enviarla.</p><button type="button" onclick="nfConfirmarMayoriaEdad()">Soy mayor de 18 años</button></div>
+    <div class="alcohol-entry" id="alcoholEntry"><div><h3>🔞 Bebidas alcohólicas</h3><p>Sección independiente, solo para mayores de 18 años.</p></div><button type="button" onclick="nfAbrirConfirmacionEdad()">Entrar +18</button></div>
+    <section id="alcoholSection" aria-label="Bebidas alcohólicas para mayores de 18 años">
+      <div class="alcohol-head"><div><h3>🔞 Bebidas alcohólicas</h3><p>Sección exclusiva para mayores de 18 años. Si una bebida no está disponible, te contactaremos para confirmar un sustituto similar antes de enviarla.</p></div><button class="alcohol-back" type="button" onclick="nfVolverMenuPrincipal()">← Menú</button></div>
+      <div class="alcohol-tabs" id="alcoholTabs"></div>
+      <div id="alcoholGroups"></div>
+    </section>
   </div>
 </section>
 
@@ -730,6 +748,8 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
 <!-- FLOATING WHATSAPP -->
 <a href="https://wa.me/34650362108" target="_blank" rel="noopener" class="wafab" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
 <button id="totop" aria-label="Volver arriba" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fas fa-arrow-up"></i></button>
+
+<div id="ageModal" role="dialog" aria-modal="true" aria-labelledby="ageModalTitle"><div class="age-box"><div class="age-icon">🔞</div><h3 id="ageModalTitle">¿Eres mayor de 18 años?</h3><p>Esta sección contiene cerveza, licores, vinos, cava y packs. Solo puedes entrar si tienes 18 años o más.</p><div class="age-actions"><button class="age-confirm" type="button" onclick="nfConfirmarMayoriaEdad()">Soy mayor de 18 años</button><button class="age-cancel" type="button" onclick="nfCerrarConfirmacionEdad()">Volver al menú</button></div></div></div>
 
 <!-- ═══ CART PANEL ═══ -->
 <div id="cartOverlay"></div>
@@ -1876,13 +1896,42 @@ function renderCartPanel(){
 var NF_ALCOHOL_CATS = ['CERVEZA','LICORES','VINOS','CAVA','PACKS'];
 var NF_MAYOR_EDAD = false;
 function nfEsAlcohol(p){ return NF_ALCOHOL_CATS.indexOf(p.cat) >= 0; }
+var NF_ALCOHOL_FILTER = 'all';
+var alcoholSwiperInstances = [];
+function nfAbrirConfirmacionEdad(){ document.getElementById('ageModal').classList.add('show'); }
+function nfCerrarConfirmacionEdad(){ document.getElementById('ageModal').classList.remove('show'); }
 function nfConfirmarMayoriaEdad(){
   NF_MAYOR_EDAD = true;
-  var gate = document.getElementById('ageGate');
-  if(gate) gate.innerHTML = '<h3>🔞 Sección para mayores de 18 años</h3><p>Si una bebida no está disponible, te contactaremos para confirmar un sustituto similar antes de enviarla.</p>';
-  buildCategoryChips();
-  renderMenuSections();
-  setTimeout(function(){ filterCategory('CERVEZA'); var sec=document.getElementById('menuSection'); if(sec) sec.scrollIntoView({behavior:'smooth'}); }, 80);
+  nfCerrarConfirmacionEdad();
+  document.getElementById('alcoholEntry').style.display = 'none';
+  document.getElementById('alcoholSection').style.display = 'block';
+  renderAlcoholSection();
+  setTimeout(function(){ document.getElementById('alcoholSection').scrollIntoView({behavior:'smooth',block:'start'}); }, 60);
+}
+function nfVolverMenuPrincipal(){
+  document.getElementById('alcoholSection').style.display = 'none';
+  var entry = document.getElementById('alcoholEntry');
+  if(entry) entry.style.display = currentCatFilter === 'all' ? 'flex' : 'none';
+  var sec = document.getElementById('searchSection');
+  if(sec) sec.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function nfFiltrarAlcohol(cat){ NF_ALCOHOL_FILTER = cat; renderAlcoholSection(); }
+function renderAlcoholSection(){
+  var tabs = document.getElementById('alcoholTabs');
+  var con = document.getElementById('alcoholGroups');
+  if(!tabs || !con) return;
+  var cats = CATEGORIES.filter(function(c){ return NF_ALCOHOL_CATS.indexOf(c.cat)>=0; });
+  tabs.innerHTML = '<button class="alcohol-tab'+(NF_ALCOHOL_FILTER==='all'?' active':'')+'" onclick="nfFiltrarAlcohol(\'all\')">Todo</button>' + cats.map(function(c){ return '<button class="alcohol-tab'+(NF_ALCOHOL_FILTER===c.cat?' active':'')+'" onclick="nfFiltrarAlcohol(\''+c.cat+'\')">'+c.emoji+' '+c.label+'</button>'; }).join('');
+  alcoholSwiperInstances.forEach(function(sw){ try{ sw.destroy(true,true); }catch(e){} });
+  alcoholSwiperInstances = [];
+  var groups = cats.filter(function(c){ return NF_ALCOHOL_FILTER==='all' || NF_ALCOHOL_FILTER===c.cat; });
+  con.innerHTML = groups.map(function(c,gi){
+    var items = PRODUCTS.filter(function(p){ return p.cat===c.cat; });
+    return '<div class="menu-group"><div class="mg-head"><h3>'+c.emoji+' '+c.label+'</h3></div><div class="swiper psw" id="asw'+gi+'"><div class="swiper-wrapper">'+items.map(productCardHTML).join('')+'</div></div></div>';
+  }).join('');
+  groups.forEach(function(c,gi){
+    try{ alcoholSwiperInstances.push(new Swiper('#asw'+gi,{slidesPerView:'auto',spaceBetween:14,freeMode:true,grabCursor:true})); }catch(e){}
+  });
 }
 function initSearch(){
   var input = document.getElementById('menuSearch');
@@ -1892,7 +1941,7 @@ function initSearch(){
     var dropdown = document.getElementById('searchResults');
     if(q.length<2){ dropdown.classList.remove('show'); dropdown.innerHTML=''; return; }
     var results = PRODUCTS.filter(function(p){
-      return p.nombre.indexOf(q)>=0 && (NF_MAYOR_EDAD || !nfEsAlcohol(p));
+      return p.nombre.indexOf(q)>=0 && !nfEsAlcohol(p);
     }).slice(0,8);
     if(results.length===0){
       dropdown.innerHTML = '<div class="sr-empty">Sin resultados para "'+input.value+'"</div>';
@@ -1938,15 +1987,18 @@ function scrollToProduct(id){
 /* ════════════════════════════════════════════
    CATEGORÍAS — render chips + filtro
    ════════════════════════════════════════════ */
+var NF_CAT_ORDER = ['BURGER','PIZZA','BURRITO','TACOS','QUESADILLA','NACHOS','CARNES','POLLO','PESCADOS','ENTRANTES','ENSALADAS','PERRITO','SANDWICH','REFRESCOS','POSTRES','EXTRAS'];
+function nfCategoriasOrdenadas(){
+  return CATEGORIES.filter(function(c){ return NF_ALCOHOL_CATS.indexOf(c.cat)<0; }).sort(function(a,b){ return NF_CAT_ORDER.indexOf(a.cat)-NF_CAT_ORDER.indexOf(b.cat); });
+}
 function buildCategoryChips(){
   var wrap = document.getElementById('catChipsInner');
   if(!wrap) return;
-  var html = '<div class="swiper-slide" style="width:auto"><div class="catchip active" data-cat="all" onclick="filterCategory(\'all\')"><span class="cc-emoji">🍽️</span><span class="cc-label">Todo</span></div></div>';
-  CATEGORIES.filter(function(c){ return NF_MAYOR_EDAD || NF_ALCOHOL_CATS.indexOf(c.cat)<0; }).forEach(function(c){
+  var html = '<div class="swiper-slide" style="width:auto"><div class="catchip" data-cat="destacados" onclick="filterCategory(\'destacados\')" style="--cat-color:#B80300"><span class="cc-emoji">🔥</span><span class="cc-label">Más vendidos</span></div></div><div class="swiper-slide" style="width:auto"><div class="catchip active" data-cat="all" onclick="filterCategory(\'all\')"><span class="cc-emoji">🍽️</span><span class="cc-label">Todo</span></div></div>';
+  nfCategoriasOrdenadas().forEach(function(c){
     html += '<div class="swiper-slide" style="width:auto"><div class="catchip" data-cat="'+c.cat+'" onclick="filterCategory(\''+c.cat+'\')" style="--cat-color:'+c.color+'">'+
       '<span class="cc-emoji">'+c.emoji+'</span><span class="cc-label">'+c.label+'</span><span class="cc-count">'+c.count+'</span></div></div>';
   });
-  if(!NF_MAYOR_EDAD) html += '<div class="swiper-slide" style="width:auto"><div class="catchip" onclick="nfConfirmarMayoriaEdad()"><span class="cc-emoji">🔞</span><span class="cc-label">Bebidas +18</span></div></div>';
   wrap.innerHTML = html;
   var oldSwiper = document.getElementById('catChipsSwiper');
   if(oldSwiper && oldSwiper.swiper) oldSwiper.swiper.destroy(true,true);
@@ -2019,16 +2071,19 @@ function renderMenuSections(){
   var groups = [];
   if(currentCatFilter==='all'){
     // Destacados primero, luego cada categoría
-    var destacados = PRODUCTS.filter(function(p){ return p.tag==='vendido' && (NF_MAYOR_EDAD || !nfEsAlcohol(p)); }).slice(0,10);
-    if(destacados.length) groups.push({label:'🔥 Más Vendidos', items:destacados});
-    var favs = PRODUCTS.filter(function(p){ return favorites[p.id] && (NF_MAYOR_EDAD || !nfEsAlcohol(p)); });
+    var destacados = PRODUCTS.filter(function(p){ return p.tag==='vendido' && !nfEsAlcohol(p); }).slice(0,10);
+    if(destacados.length) groups.push({label:'🔥 Más vendidos', items:destacados, destacados:true});
+    var favs = PRODUCTS.filter(function(p){ return favorites[p.id] && !nfEsAlcohol(p); });
     if(favs.length) groups.push({label:'❤️ Mis Favoritos', items:favs});
-    CATEGORIES.filter(function(c){ return NF_MAYOR_EDAD || NF_ALCOHOL_CATS.indexOf(c.cat)<0; }).forEach(function(c){
+    nfCategoriasOrdenadas().forEach(function(c){
       var items = PRODUCTS.filter(function(p){ return p.cat===c.cat; });
       groups.push({label:c.emoji+' '+c.label, items:items});
     });
+  } else if(currentCatFilter==='destacados'){
+    var dest = PRODUCTS.filter(function(p){ return p.tag==='vendido' && !nfEsAlcohol(p); }).slice(0,10);
+    groups.push({label:'🔥 Más vendidos', items:dest, destacados:true});
   } else {
-    var items = PRODUCTS.filter(function(p){ return p.cat===currentCatFilter; });
+    var items = PRODUCTS.filter(function(p){ return p.cat===currentCatFilter && !nfEsAlcohol(p); });
     var meta = CATEGORIES.find(function(c){return c.cat===currentCatFilter;});
     var notes2 = {PESCADOS:'Producto de temporada. Confirma disponibilidad con el restaurante por WhatsApp antes de hacer tu pedido.',REFRESCOS:'Si el refresco elegido no está disponible, lo sustituiremos por una opción similar.',PIZZA:'Todas nuestras pizzas cuestan 10,99 €. Al finalizar tu pedido podrás indicar una pizza alternativa por si la elegida no está disponible.',CERVEZA:'Sección exclusiva para mayores de 18 años. Si una bebida no está disponible, te contactaremos para confirmar un sustituto similar antes de enviarla.',LICORES:'Sección exclusiva para mayores de 18 años. Si una bebida no está disponible, te contactaremos para confirmar un sustituto similar antes de enviarla.',VINOS:'Sección exclusiva para mayores de 18 años. Si una bebida no está disponible, te contactaremos para confirmar un sustituto similar antes de enviarla.',CAVA:'Sección exclusiva para mayores de 18 años. Si una bebida no está disponible, te contactaremos para confirmar un sustituto similar antes de enviarla.',PACKS:'Sección exclusiva para mayores de 18 años. Si una bebida no está disponible, te contactaremos para confirmar un sustituto similar antes de enviarla.'};
     groups.push({label: meta ? meta.emoji+' '+meta.label : currentCatFilter, items:items, note:notes2[currentCatFilter] || ''});
@@ -2037,13 +2092,16 @@ function renderMenuSections(){
   var html='';
   groups.forEach(function(g, gi){
     if(!g.items.length) return;
-    html += '<div class="menu-group">'+
+    html += '<div class="menu-group'+(g.destacados?' menu-group-destacados':'')+'">'+
        '<div class="mg-head"><h3>'+g.label+'</h3></div>'+(g.note ? '<p class="menu-note">'+g.note+'</p>' : '')+
       '<div class="swiper psw" id="psw'+gi+'"><div class="swiper-wrapper">'+
         g.items.map(productCardHTML).join('')+
       '</div></div>'+
     '</div>';
   });
+  var alcoholEntry = document.getElementById('alcoholEntry');
+  var alcoholSection = document.getElementById('alcoholSection');
+  if(alcoholEntry) alcoholEntry.style.display = (currentCatFilter==='all' && (!alcoholSection || alcoholSection.style.display!=='block')) ? 'flex' : 'none';
   con.innerHTML = html || '<div class="menu-empty">No hay productos en esta categoría.</div>';
 
   groups.forEach(function(g, gi){
@@ -2051,7 +2109,7 @@ function renderMenuSections(){
     var el = document.getElementById('psw'+gi);
     if(!el) return;
     try{
-      var sw = new Swiper('#psw'+gi, {slidesPerView:'auto', spaceBetween:14, freeMode:true, grabCursor:true});
+      var sw = new Swiper('#psw'+gi, {slidesPerView:'auto', spaceBetween:14, freeMode:true, grabCursor:true, autoplay:(g.destacados ? {delay:2200, disableOnInteraction:true, pauseOnMouseEnter:true} : false)});
       swiperInstances.push(sw);
     }catch(e){}
   });
@@ -2761,7 +2819,7 @@ function buildMobCatList(){
   var w = document.getElementById('mobCatList');
   if(!w) return;
   var html = '<a class="mlink-cat" onclick="filterCategory(\'all\');scrollToMenu();closeMob()"><span>🍽️</span> Todo el menu</a>';
-  CATEGORIES.filter(function(c){ return NF_MAYOR_EDAD || NF_ALCOHOL_CATS.indexOf(c.cat)<0; }).forEach(function(c){
+  nfCategoriasOrdenadas().forEach(function(c){
     html += '<a class="mlink-cat" onclick="filterCategory(\''+c.cat+'\');scrollToMenu();closeMob()">'+
       '<span>'+c.emoji+'</span> '+c.label+
       '<span class="mc-count">'+c.count+'</span></a>';
