@@ -233,7 +233,11 @@ body.nf-bloqueado #page>*:not(#navbar):not(#cobertura){display:none !important;}
 body.nf-bloqueado #cartFab,body.nf-bloqueado .wafab,body.nf-bloqueado #cartOverlay,body.nf-bloqueado #cartPanel,body.nf-bloqueado #checkoutModal{display:none !important;}
 body.nf-bloqueado #cobertura{min-height:100svh;display:flex;align-items:center;}
 body.nf-bloqueado #cobertura .con{width:100%;}
-#searchSection{scroll-margin-top:calc(var(--nav-h) + 1rem);}
+#searchSection{scroll-margin-top:var(--nav-h);padding-top:calc(var(--nav-h) + 1.2rem) !important;}
+.search-label{font-family:var(--ff1);font-weight:800;font-size:1rem;color:var(--red);text-align:center;margin:0 0 .65rem;}
+#menuSearch{border:2.5px solid var(--red) !important;box-shadow:0 10px 28px rgba(184,3,0,.22),0 0 0 4px rgba(184,3,0,.08);animation:nfSearchGlow 2.2s ease-in-out infinite;}
+@keyframes nfSearchGlow{0%,100%{box-shadow:0 10px 28px rgba(184,3,0,.20),0 0 0 3px rgba(184,3,0,.07);}50%{box-shadow:0 12px 34px rgba(184,3,0,.34),0 0 0 7px rgba(184,3,0,.13);}}
+@media (prefers-reduced-motion: reduce){#menuSearch{animation:none;}}
 
 .hscrollhint{position:absolute;bottom:1.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0.3rem;color:rgba(255,255,255,0.35);font-size:0.65rem;font-family:var(--ff1);letter-spacing:0.18em;text-transform:uppercase;animation:sbounce 2.2s ease-in-out infinite;pointer-events:none;}
 @keyframes sbounce{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(5px);}}
@@ -567,6 +571,7 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
 <!-- ═══ SEARCH ═══ -->
 <section id="searchSection" class="sec" style="padding:2.5rem 0 1.5rem;background:var(--bg);" aria-label="Buscar productos">
   <div class="con">
+    <p class="search-label">🔍 Busca tu producto rápidamente</p>
     <div class="search-wrap-menu fi">
       <input type="text" id="menuSearch" placeholder="Busca tu plato favorito..." autocomplete="off" aria-label="Buscar productos" inputmode="search">
       <i class="fas fa-search search-icon-menu"></i>
@@ -1559,7 +1564,12 @@ function nfEntrarMenu(){
   var hero = document.getElementById('hero');
   if (hero) hero.style.display = 'none';
   var buscador = document.getElementById('searchSection');
-  if (buscador) buscador.scrollIntoView({behavior:'smooth', block:'start'});
+  if (buscador) {
+    var nav = document.getElementById('navbar');
+    var navH = nav ? nav.offsetHeight : 0;
+    var destino = buscador.getBoundingClientRect().top + window.pageYOffset - navH;
+    window.scrollTo({top: Math.max(0, destino), behavior:'auto'});
+  }
 }
 function nfContactarSinCobertura(){
   var cpEl = document.getElementById('cobCP');
