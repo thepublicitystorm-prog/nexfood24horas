@@ -1959,7 +1959,7 @@ function initSearch(){
     if(!e.target.closest('.search-wrap-menu')) document.getElementById('searchResults').classList.remove('show');
   });
 }
-function nfMarcarGrupoActivo(id){ document.querySelectorAll('.catchip').forEach(function(c){ c.classList.toggle('active', c.dataset.group===id); }); }
+function nfMarcarGrupoActivo(id){ document.querySelectorAll('.catchip').forEach(function(c){ c.classList.toggle('active', c.dataset.group===id); }); var idx=NF_GROUPS.findIndex(function(g){return g.id===id;}); if(idx>=0 && window.nfCatSwiper){ try{ window.nfCatSwiper.slideTo(idx,600); }catch(e){} } }
 function scrollToProduct(id){
   document.getElementById('searchResults').classList.remove('show');
   document.getElementById('menuSearch').value='';
@@ -2009,7 +2009,7 @@ function nfIrAGrupo(id){
     document.getElementById('alcoholSection').style.display='none';
     renderMenuSections();
   }
-  document.querySelectorAll('.catchip').forEach(function(c){ c.classList.toggle('active', c.dataset.group===id); });
+  if(typeof nfMarcarGrupoActivo==='function') nfMarcarGrupoActivo(id);
   setTimeout(function(){
     var el=document.getElementById('grupo-'+id);
     if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
@@ -2027,7 +2027,7 @@ function buildCategoryChips(){
   var oldSwiper = document.getElementById('catChipsSwiper');
   if(oldSwiper && oldSwiper.swiper) oldSwiper.swiper.destroy(true,true);
   try{
-    new Swiper('#catChipsSwiper', {slidesPerView:'auto', spaceBetween:8, freeMode:true, grabCursor:true, speed:1400, rewind:true, autoplay:{delay:6500, disableOnInteraction:true, pauseOnMouseEnter:true}});
+    window.nfCatSwiper = new Swiper('#catChipsSwiper', {slidesPerView:'auto', spaceBetween:8, freeMode:true, grabCursor:true, speed:1400, rewind:true, autoplay:{delay:6500, disableOnInteraction:true, pauseOnMouseEnter:true}});
   }catch(e){}
 }
 function filterCategory(cat){
