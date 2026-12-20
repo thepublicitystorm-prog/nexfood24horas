@@ -1,13 +1,19 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<!-- Google tag (gtag.js) - Nexfood 24 Horas GA4 -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-06W74ZTBP3"></script>
+<!-- Google Analytics 4: solo se carga con consentimiento de cookies de analítica -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-06W74ZTBP3');
+  window.nfCargarAnalytics = function(){
+    if (window.__nfGaCargado) return; window.__nfGaCargado = true;
+    var sc = document.createElement('script'); sc.async = true;
+    sc.src = 'https://www.googletagmanager.com/gtag/js?id=G-06W74ZTBP3';
+    document.head.appendChild(sc);
+    gtag('js', new Date());
+    gtag('config', 'G-06W74ZTBP3');
+  };
+  try { if (localStorage.getItem('nf_cookie_consent') === 'aceptadas') window.nfCargarAnalytics(); } catch(e) {}
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=5.0">
@@ -786,6 +792,15 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
     <div class="ftbot">
       <span>© 2026 NF 24 HORAS · Todos los derechos reservados</span>
     </div>
+    <p style="max-width:760px;margin:10px auto 4px;font-size:.85rem;opacity:.75;text-align:center">Nuestra misión: que pedir comida en Madrid a cualquier hora sea fácil, rápido y fiable. Nuestra visión: ser tu opción de confianza de comida a domicilio 24 horas, con trato cercano y servicio constante.</p>
+    <nav aria-label="Información legal" style="text-align:center;font-size:.9rem;margin:8px 0">
+      <a href="/aviso-legal.html">Aviso legal</a> ·
+      <a href="/privacidad.html">Privacidad</a> ·
+      <a href="/cookies.html">Cookies</a> ·
+      <a href="/alergenos.html">Alérgenos y precios (IVA incluido)</a> ·
+      <a href="#" onclick="nfMostrarBannerCookies();return false;">Configurar cookies</a>
+    </nav>
+    <p style="text-align:center;font-size:.85rem;opacity:.75;margin:4px 0">Precios con IVA incluido. Si tienes alergia o intolerancia, avísanos antes de confirmar tu pedido.</p>
     <div class="ftcredit">Página web creada por: <a href="https://instagram.com/lechpublicidad" target="_blank" rel="noopener">@lechpublicidad</a></div>
   </div>
 </footer>
@@ -3005,5 +3020,27 @@ document.addEventListener('DOMContentLoaded', function(){
 });
 
 </script>
+
+<!-- Banner de cookies (LSSI / AEPD): analítica solo con consentimiento -->
+<div id="nfCookieBanner" role="dialog" aria-label="Consentimiento de cookies" style="display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#111;color:#fff;border:1px solid #ff7a00;border-radius:14px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.5);font-family:system-ui,Arial,sans-serif">
+  <p style="margin:0 0 12px;line-height:1.5">Usamos cookies técnicas necesarias para que la web funcione y, solo si aceptas, cookies de analítica (Google Analytics) para mejorar el servicio. Más información en nuestra <a href="/cookies.html" style="color:#ff7a00">política de cookies</a>.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <button type="button" onclick="nfConsentirCookies(true)" style="background:#ff7a00;color:#000;border:0;border-radius:10px;padding:12px 20px;font-weight:700;cursor:pointer">Aceptar</button>
+    <button type="button" onclick="nfConsentirCookies(false)" style="background:transparent;color:#fff;border:1px solid #fff;border-radius:10px;padding:12px 20px;font-weight:700;cursor:pointer">Rechazar</button>
+  </div>
+</div>
+<script>
+  function nfMostrarBannerCookies(){ document.getElementById('nfCookieBanner').style.display='block'; }
+  function nfConsentirCookies(acepta){
+    try { localStorage.setItem('nf_cookie_consent', acepta ? 'aceptadas' : 'rechazadas'); } catch(e) {}
+    document.getElementById('nfCookieBanner').style.display='none';
+    if (acepta && window.nfCargarAnalytics) window.nfCargarAnalytics();
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    var c = null; try { c = localStorage.getItem('nf_cookie_consent'); } catch(e) {}
+    if (!c) nfMostrarBannerCookies();
+  });
+</script>
 </body>
+
 </html>
