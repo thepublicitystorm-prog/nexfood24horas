@@ -662,7 +662,7 @@ footer{background:#000d2e;color:rgba(255,255,255,0.6);}
     <div class="cob-card" id="cobCard">
       <div class="cob-badge">NF 24 HORAS<br>ENTREGA A DOMICILIO EN PARAGUAY</div>
       <h2 class="cob-title" id="cobTitle">&iquest;D&oacute;nde te entregamos tu pedido?</h2>
-      <p class="cob-sub" id="cobSub">Escribe tu direcci&oacute;n y entra al men&uacute;. Tenemos cobertura en todo Paraguay, sin c&oacute;digo postal; el detalle completo te lo pedimos al terminar la compra.</p>
+      <p class="cob-sub" id="cobSub">Escribe tu direcci&oacute;n y entra al men&uacute;. Tenemos cobertura en Asunción, la capital, sin c&oacute;digo postal; el detalle completo te lo pedimos al terminar la compra.</p>
       <form class="dir-form" id="cobForm" novalidate onsubmit="nfContinuarConDireccion();return false;">
         <div class="dir-field">
           <label for="dirDireccion">Tu direcci&oacute;n</label>
@@ -1385,7 +1385,7 @@ var PRODUCTS = [{"id": 1, "cat": "BURGER", "nombre": "BURGER CLASICA DE TERNERA"
 var CATEGORIES = [{"cat": "BURGER", "label": "Hamburguesas", "emoji": "🍔", "color": "#C8102E", "color2": "#7a0100", "count": 14}, {"cat": "BURRITO", "label": "Burritos", "emoji": "🌯", "color": "#D4A017", "color2": "#9a7510", "count": 5}, {"cat": "CARNES", "label": "Carnes", "emoji": "🥩", "color": "#7B2D00", "color2": "#4a1a00", "count": 12}, {"cat": "POLLO", "label": "Pollo", "emoji": "🍗", "color": "#FF6B35", "color2": "#cc4a1f", "count": 5}, {"cat": "PESCADOS", "label": "Pescados", "emoji": "🐟", "color": "#0077B6", "color2": "#004f80", "count": 4}, {"cat": "TACOS", "label": "Tacos", "emoji": "🌮", "color": "#22a352", "color2": "#156632", "count": 4}, {"cat": "QUESADILLA", "label": "Quesadillas", "emoji": "🧀", "color": "#E8A800", "color2": "#a87600", "count": 5}, {"cat": "NACHOS", "label": "Nachos", "emoji": "🌽", "color": "#E67E00", "color2": "#a85b00", "count": 2}, {"cat": "ENSALADAS", "label": "Ensaladas", "emoji": "🥗", "color": "#2D9B4F", "color2": "#1c6332", "count": 2}, {"cat": "ENTRANTES", "label": "Entrantes", "emoji": "🍤", "color": "#E8590C", "color2": "#a83f08", "count": 16}, {"cat": "PERRITO", "label": "Perritos", "emoji": "🌭", "color": "#C2185B", "color2": "#8a0f40", "count": 2}, {"cat": "SANDWICH", "label": "Sandwiches", "emoji": "🥪", "color": "#8D6E63", "color2": "#5d4640", "count": 5}, {"cat": "REFRESCOS", "label": "Refrescos", "emoji": "🥤", "color": "#0073E6", "color2": "#004fa0", "count": 18}, {"cat": "CERVEZA", "label": "Cerveza", "emoji": "🍺", "color": "#D4A017", "color2": "#9a7510", "count": 7}, {"cat": "POSTRES", "label": "Postres", "emoji": "🍰", "color": "#C2185B", "color2": "#8a0f40", "count": 1}, {"cat": "EXTRAS", "label": "Extras y guarniciones", "emoji": "➕", "color": "#607080", "color2": "#3d4a55", "count": 22}, {"cat": "LICORES", "label": "Licores", "emoji": "🥃", "color": "#4A0E8F", "color2": "#2d0860", "count": 19}, {"cat": "VINOS", "label": "Vinos", "emoji": "🍷", "color": "#7B1030", "color2": "#4a0818", "count": 13}, {"cat": "CAVA", "label": "Cava", "emoji": "🍾", "color": "#C9A227", "color2": "#917414", "count": 3}, {"cat": "PACKS", "label": "Packs", "emoji": "📦", "color": "#003BCF", "color2": "#002080", "count": 14}, {"cat": "PIZZA", "label": "Pizzas", "emoji": "🍕", "color": "#C8102E", "color2": "#7a0100", "count": 12}];
 var PHOTO_MAP={"BURGER":"1572802419224-296b0aeee0d9","BURRITO":"1731090389603-d63060ee08a6","CARNES":"1615937722923-67f6deaf2cc9","PIZZA":"1565299624946-b28f40a0ae38","ENSALADAS":"1512621776951-a57141f2eefd","POSTRES":"1551024601-bec78aea704b"};
 /* ── PARAGUAY: SIN CÓDIGOS POSTALES ──
-   Cobertura en todo Paraguay: ninguna dirección se rechaza por zona,
+   Cobertura en Asunción, la capital,
    radio de reparto ni código postal. El costo del domicilio no depende
    de la dirección y se confirma al tomar el pedido (nunca se inventa). */
 function nfDomicilioCents(){ return null; }
@@ -1613,7 +1613,7 @@ function nfMostrarFormularioDireccion(){
   var msg = document.getElementById('cobMsg');
   var chg = document.getElementById('cobChange');
   if(title){ title.style.display = ''; title.textContent = '¿Dónde te entregamos tu pedido?'; }
-  if(sub){ sub.style.display = ''; sub.textContent = 'Escribe tu dirección y entra al menú. Tenemos cobertura en todo Paraguay, sin código postal; el detalle completo te lo pedimos al terminar la compra.'; }
+  if(sub){ sub.style.display = ''; sub.textContent = 'Escribe tu dirección y entra al menú. Tenemos cobertura en Asunción, la capital, sin código postal; el detalle completo te lo pedimos al terminar la compra.'; }
   if(form) form.style.display = 'grid';
   if(msg){ msg.className = 'cob-msg'; msg.textContent = ''; }
   if(chg) chg.style.display = 'none';
