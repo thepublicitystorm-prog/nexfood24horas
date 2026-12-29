@@ -15,7 +15,7 @@
     --ease:cubic-bezier(.22,1,.36,1);
   }
   *{box-sizing:border-box;margin:0}
-  html,body{height:100%;overflow-x:hidden;max-width:100%}
+  html,body{height:100%;overflow-x:clip;max-width:100%}
   body{
     font-family:Montserrat,Arial,sans-serif;color:var(--ink);
     background:
@@ -24,7 +24,7 @@
       radial-gradient(800px 600px at 8% 105%, rgba(16,42,110,.30), transparent 60%),
       linear-gradient(180deg,#101018 0%,#0a0a11 55%,#06060a 100%);
     min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    padding:36px 16px calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    padding:24px 16px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     text-align:center;overflow-x:hidden;position:relative;
   }
   body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
@@ -40,9 +40,10 @@
   @keyframes float{0%{transform:translateY(24px);opacity:0}18%{opacity:var(--o,.5)}82%{opacity:var(--o,.5)}100%{transform:translateY(-110px);opacity:0}}
 
   main,section{position:relative;z-index:2;width:100%;max-width:980px}
+  main{display:flex;flex-direction:column;align-items:center;min-height:calc(100svh - 48px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 
   /* Logo oficial Nexfood: medallón grande con entrada cinematográfica */
-  .logo-wrap{position:relative;width:min(330px,60vw,40svh);aspect-ratio:1;margin:0 auto;
+  .logo-wrap{position:relative;width:min(310px,58vw,36svh);aspect-ratio:1;margin:0 auto;
     opacity:0;animation:logoIn 1.1s var(--ease) 0s forwards}
   @keyframes logoIn{0%{opacity:0;transform:scale(.78) translateY(30px);filter:blur(16px) brightness(1.7)}
     55%{opacity:1;filter:blur(0) brightness(1.18)}
@@ -77,13 +78,13 @@
   .slogan{font-weight:300;font-size:clamp(1.02rem,3.8vw,1.5rem);color:#efe6d2;letter-spacing:.02em;
     opacity:0;transform:translateY(14px);animation:fadeUp .8s var(--ease) .65s forwards}
   .slogan b{font-weight:600;color:var(--gold-soft)}
-  .choose{margin-top:34px;font-size:.78rem;font-weight:600;letter-spacing:.34em;text-indent:.34em;
+  .choose{margin-top:26px;font-size:.78rem;font-weight:600;letter-spacing:.34em;text-indent:.34em;
     text-transform:uppercase;color:var(--muted);opacity:0;animation:fadeUp .8s var(--ease) 1.15s forwards}
   @keyframes fadeUp{to{opacity:1;transform:none}}
 
   /* Banderas: una sola línea horizontal, también en móvil */
-  .flags{display:flex;flex-wrap:nowrap;justify-content:center;align-items:stretch;
-    gap:clamp(10px,3vw,30px);margin-top:22px;perspective:1200px}
+  .flags{display:flex;flex-wrap:nowrap;justify-content:center;align-items:stretch;width:100%;
+    gap:clamp(10px,3vw,30px);margin-top:auto;padding-top:30px;perspective:1200px}
   .card{flex:1 1 0;max-width:272px;min-width:0;padding:clamp(12px,2.6vw,22px) clamp(8px,2vw,20px) clamp(14px,2.6vw,24px);
     border-radius:20px;color:var(--ink);text-decoration:none;font:inherit;cursor:pointer;text-align:center;
     background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.03) 55%,rgba(255,255,255,.015));
@@ -105,7 +106,7 @@
   .card:active{transform:translateY(-4px) scale(.985)}
 
   /* Bandera con tela: pliegues de luz en movimiento + ondeo suave */
-  .flag{position:relative;aspect-ratio:3/2;border-radius:12px;overflow:hidden;
+  .flag{position:relative;max-width:100%;aspect-ratio:3/2;border-radius:12px;overflow:hidden;
     box-shadow:0 16px 34px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.35);
     transform-origin:left center;animation:wave 5.2s ease-in-out infinite}
   .card:nth-child(2) .flag{animation-delay:-1.7s}
@@ -130,7 +131,7 @@
   .card:hover .sweep{animation:sweep 1.1s var(--ease)}
   @keyframes sweep{to{left:135%}}
 
-  .card h2{margin-top:clamp(12px,2.4vw,18px);font-size:clamp(.9rem,3.6vw,1.42rem);font-weight:800;letter-spacing:.04em;white-space:nowrap}
+  .card h2{margin-top:clamp(12px,2.4vw,18px);font-size:clamp(.76rem,3.3vw,1.42rem);font-weight:800;letter-spacing:.04em;white-space:nowrap}
   .card p{margin-top:6px;font-size:clamp(.68rem,2.4vw,.86rem);font-weight:500;letter-spacing:.16em;
     text-transform:uppercase;color:var(--muted);transition:color .4s}
   .card:hover p,.card:focus-visible p{color:var(--gold-soft)}
@@ -138,9 +139,9 @@
   .card:hover p .arr{transform:translateX(4px)}
 
   /* Colombia: bandera pequeña y aparición serena, sin cambiar el mensaje */
-  #colombia{display:none;max-width:620px}
-  #colombia.show{display:block}
-  #colombia .flag{width:min(190px,44vw);margin:0 auto 30px;border-radius:14px;
+  #colombia{display:none;max-width:620px;min-height:calc(100svh - 48px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));flex-direction:column;align-items:center;justify-content:center}
+  #colombia.show{display:flex}
+  #colombia .flag{width:min(148px,36vw);margin:0 auto 24px;border-radius:14px;
     box-shadow:0 18px 42px rgba(0,0,0,.46),0 0 0 1px rgba(245,185,33,.28),
       0 0 34px rgba(245,185,33,.10),inset 0 0 0 1px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.32)}
   #colombia .flag .folds{opacity:.36;animation-duration:8s}
@@ -148,7 +149,7 @@
   #colombia .flag .sweep{background:linear-gradient(90deg,transparent,rgba(255,248,220,.28),transparent)}
   #colombia.show .flag{animation:colombiaFlagIn 1.15s var(--ease) both,colombiaWave 7s ease-in-out 1.15s infinite}
   #colombia.show .flag .sweep{animation:sweep 1.9s var(--ease) .55s}
-  #colombia h2{font-size:clamp(1.9rem,7vw,3.2rem);font-weight:900;letter-spacing:.03em}
+  #colombia h2{font-size:clamp(1.6rem,6vw,2.6rem);font-weight:900;letter-spacing:.03em}
   #colombia .soon{margin-top:14px;font-size:clamp(1.05rem,4vw,1.45rem);font-weight:500;color:#efe6d2}
   #colombia .soon b{color:var(--gold-soft);font-weight:700}
   #colombia .slogan{margin-top:12px;opacity:1;transform:none}
@@ -198,7 +199,7 @@
   <p class="slogan">Tu comida <b>sin fronteras</b>, 24 horas de sabor</p>
 
   <div class="flags">
-    <a class="card" href="espana/" target="_blank" rel="noopener" aria-label="Entrar a Nexfood España">
+    <a class="card" href="espana/" target="_blank" rel="noopener" aria-label="Entrar a Nexfood Madrid">
       <div class="flag" aria-hidden="true">
         <svg viewBox="0 0 300 200" preserveAspectRatio="none">
           <defs><linearGradient id="esG" x1="0" y1="0" x2="0" y2="1">
@@ -220,7 +221,7 @@
       <h2>MADRID</h2><p>Entrar <span class="arr">→</span></p>
     </a>
 
-    <a class="card" href="paraguay/" aria-label="Entrar a Nexfood Paraguay">
+    <a class="card" href="paraguay/" aria-label="Entrar a Nexfood Asunción">
       <div class="flag" aria-hidden="true">
         <svg viewBox="0 0 300 200" preserveAspectRatio="none">
           <defs><linearGradient id="pyG" x1="0" y1="0" x2="0" y2="1">
@@ -239,7 +240,7 @@
       <h2>ASUNCIÓN</h2><p>Entrar <span class="arr">→</span></p>
     </a>
 
-    <button type="button" class="card" id="btnColombia" aria-label="Colombia, muy pronto">
+    <button type="button" class="card" id="btnColombia" aria-label="Bogotá, muy pronto">
       <div class="flag" aria-hidden="true">
         <svg viewBox="0 0 300 200" preserveAspectRatio="none">
           <defs><linearGradient id="coG" x1="0" y1="0" x2="0" y2="1">
@@ -254,7 +255,7 @@
     </button>
   </div>
 
-  <p class="choose">Elige tu país</p>
+  <p class="choose">Elige tu ciudad</p>
 </main>
 
 <section id="colombia" aria-live="polite">
